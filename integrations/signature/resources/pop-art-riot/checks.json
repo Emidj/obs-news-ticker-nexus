@@ -1,0 +1,56 @@
+{
+  "id": "pop-art-riot",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 22227,
+    "soft_alpha_pixels": 57799,
+    "opaque_pixels": 111974
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 1,
+    "soft_alpha_pixels": 9652,
+    "opaque_pixels": 25291
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      67,
+      25,
+      206,
+      63
+    ],
+    "subtitle": [
+      135,
+      63,
+      183,
+      81
+    ],
+    "upper": [
+      273,
+      22,
+      1860,
+      46
+    ],
+    "news": [
+      272,
+      54,
+      1860,
+      75
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

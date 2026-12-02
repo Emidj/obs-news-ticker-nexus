@@ -18,11 +18,13 @@ using System.Windows.Forms;
 [assembly: AssemblyVersion(Payload.Version+".0")]
 [assembly: AssemblyFileVersion(Payload.Version+".0")]
 [assembly: AssemblyInformationalVersion(Payload.Version)]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 class Contract { public int Schema,Abi;public string Kind,Consumer,MinVersion,MaxVersionExclusive;public string Version=null; }
 class SharedRecord { public int Abi;public string Version,Hash;public bool OwnedByTitle=false;public List<string> Consumers=new List<string>();public List<Contract> Requirements=new List<Contract>(); }
 class InstallRecord { public string Version;public Dictionary<string,string> Files=new Dictionary<string,string>(); }
 internal sealed class NexusForm:Form {internal bool PreviewOnly;protected override bool ShowWithoutActivation {get{return PreviewOnly;}}}
 static class Setup {
+ static Setup(){foreach(var item in Payload.ExtraFiles)Files.Add(item.Key,item.Value);}
  const string Id="obs-news-ticker-nexus",Plugin="obs-plugins/64bit/obs-news-ticker-nexus.dll",Core="bin/64bit/nexus-twitch-core.dll",Shared="data/nexus-twitch-core/runtime.json",Manifest="data/obs-plugins/obs-news-ticker-nexus/install.json";
  static readonly JavaScriptSerializer Json=new JavaScriptSerializer();
  static bool fixture;
@@ -93,7 +95,8 @@ static class Setup {
  static void RequireClosed(bool running){if(running)throw new IOException(L.T("Cierra OBS antes de instalar o desinstalar."));}
  static void ValidateObs(string root){
   string exe=PathIn(root,"bin/64bit/obs64.exe");if(!File.Exists(exe))throw new IOException(L.T("Selecciona la raíz de OBS que contiene bin/64bit/obs64.exe."));
-  if(!(FileVersionInfo.GetVersionInfo(exe).ProductVersion??"").StartsWith("32."))throw new IOException(L.T("Se necesita OBS 32.x de Windows x64."));
+  int major=FileVersionInfo.GetVersionInfo(exe).FileMajorPart;
+  if(major!=32&&major!=33)throw new IOException(L.T("Se necesita OBS 32.x o 33.x de Windows x64."));
   using(var reader=new BinaryReader(File.OpenRead(exe))){if(reader.ReadUInt16()!=0x5a4d)throw new IOException(L.T("Ejecutable OBS inválido."));reader.BaseStream.Position=0x3c;reader.BaseStream.Position=reader.ReadInt32();if(reader.ReadUInt32()!=0x4550||reader.ReadUInt16()!=0x8664)throw new IOException(L.T("OBS debe ser x64."));}
  }
  static bool Portable(string root){return new[]{"portable_mode","portable_mode.txt","obs_portable_mode","obs_portable_mode.txt"}.Any(name=>File.Exists(Path.Combine(root,name)));}
@@ -156,6 +159,8 @@ static class Setup {
   test(Refused(()=>RequireClosed(true)),"running OBS guard");test(Refused(()=>ValidateObs(Path.Combine(folder,"invalid"))),"invalid OBS root");
   test(Refused(()=>PathIn(root,"../../escape")),"path traversal rejected");
   Install(root);test(FileHash(PathIn(root,Plugin))==Payload.Hashes["plugin"]&&FileHash(PathIn(root,Core))==Payload.Hashes["core"],"fresh Unicode install includes Core");
+  test(Payload.ExtraFiles.All(item=>FileHash(PathIn(root,item.Key))==Payload.Hashes[item.Value]),"Signature shader and every runtime asset installed with exact hashes");
+  test(FileVersionInfo.GetVersionInfo(PathIn(root,Plugin)).ProductVersion==Payload.Version,"plugin version matches installer version");
   test(new[]{"es-ES","en-US","it-IT","fr-FR","de-DE"}.All(locale=>File.Exists(PathIn(root,"data/obs-plugins/obs-news-ticker-nexus/locale/"+locale+".ini"))),"all five settings languages installed");
   test(DllContract(PathIn(root,Plugin)).Consumer==Id&&DllContract(PathIn(root,Core)).Version=="1.3.1","embedded contracts inspect without execution");
   Install(root);test(Read<SharedRecord>(PathIn(root,Shared)).Consumers.Count(c=>c==Id)==1,"idempotent reinstall and shared registration");
@@ -193,7 +198,7 @@ static class Setup {
   form.Controls.Add(new Label{Text=Payload.Version,Left=362,Top=76,Width=525,Height=24,ForeColor=Color.FromArgb(170,178,199),Font=new Font("Segoe UI",11)});
   form.Controls.Add(new Label{Text="Idioma",Left=362,Top=116,Width=90,Height=24});
   var language=new ComboBox{Left=460,Top=112,Width=230,DropDownStyle=ComboBoxStyle.DropDownList,BackColor=Color.FromArgb(37,42,62),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};language.Items.AddRange(L.Names);language.SelectedIndex=L.Language;form.Controls.Add(language);
-  form.Controls.Add(new Label{Text="OBS 32.x · Windows x64 · Twitch Core Shared 1.3.1 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.",Left=362,Top=160,Width=525,Height=56});
+  form.Controls.Add(new Label{Text="OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.",Left=362,Top=160,Width=525,Height=56});
   form.Controls.Add(new Label{Text="17 estilos · Música · Twitch · World Weather\nBreaking News de Hype Train con ancho y altura ajustables.\nNow Playing automático requiere Playing NEXUS instalado.",Left=362,Top=235,Width=525,Height=70,ForeColor=Color.FromArgb(190,197,215)});
   form.Controls.Add(new Label{Text="Carpeta de OBS Studio",Left=362,Top=322,Width=525,Height=22});
   var folder=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"obs-studio"),Left=362,Top=350,Width=410,BackColor=Color.FromArgb(30,34,48),ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle};form.Controls.Add(folder);
@@ -205,6 +210,8 @@ static class Setup {
  }
  [STAThread]static int Main(string[] args){
   try{
+   AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling",false);
+   AppContext.SetSwitch("Switch.System.IO.BlockLongPaths",false);
    L.Verify();
    if(args.Length==3&&args[0]=="/preview"){
     L.Language=Array.IndexOf(L.Codes,args[1]);if(L.Language<0)L.Language=1;Application.EnableVisualStyles();

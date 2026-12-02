@@ -1,0 +1,6 @@
+{
+  "source": "https://download.geonames.org/export/dump/cities15000.zip",
+  "license": "CC BY 4.0",
+  "cities": 34256,
+  "archive_sha256": "5603948370fac70d775f116301f5eae1d83c1e67ad4b43e98db77b7e2a55d2bb"
+}

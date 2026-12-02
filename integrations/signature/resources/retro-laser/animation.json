@@ -1,0 +1,14 @@
+{
+  "kind": "neon_pulse",
+  "enabled_default": true,
+  "speed_default": 1,
+  "intensity_default": 0.15,
+  "disabled_draw": "main.png",
+  "affects_text": false,
+  "moves_layout": false,
+  "mask": "animation-mask.png",
+  "operation": "traveling_material_sheen",
+  "period_seconds": 6.4,
+  "maximum_mix": 0.1,
+  "band_width_fraction": 0.16
+}

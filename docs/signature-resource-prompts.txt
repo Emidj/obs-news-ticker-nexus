@@ -1,0 +1,33 @@
+Resource preparation uses the built-in image generation tool, not API/CLI.
+
+Previous main-material prompt set and reference inputs:
+creative/signature-preparation/restoration-prompts.txt
+
+Breaking News cleanup input:
+creative/signature-preparation/breaking-news-proposals.png
+Output material:
+creative/signature-preparation/breaking-news-clean-candidate.png
+Instruction: remove all text and vertical data dividers inside the eleven
+ribbons; retain external titles, labels, footer, positions and decorative
+style. The compositor uses the cleaned material only in restoration faces.
+
+Kinetic stationary material input:
+creative/signature-assets-v1/kinetic-watchmaker/source-clean.png
+Output material:
+creative/signature-preparation/kinetic-watchmaker/stationary-material-candidate.png
+Exact prompt:
+Precise object edit for a layered OBS ticker resource. EDIT TARGET is the
+supplied long metal ticker. Remove only the brass gear wheels visible INSIDE
+the open circular cavities at the far left and far right. Fill the holes left
+behind with deep dark mechanical recesses. Keep the steel outer housings,
+screws, diagonal steel struts crossing the cavities, their silhouettes, the
+blank central steel name plate and its small blank black capsule, and both
+long black horizontal text bands exactly in place and unchanged. Preserve
+exact canvas aspect and alignment. No text. No new ornaments. This is the
+stationary underlayer for separately rotating the existing original gear
+wheels. Output the same long narrow strip with some dark padding if needed,
+not a closeup.
+
+Only the recess material is used. Original steel is retained as a foreground
+occlusion layer. Visible original gear pixels are extracted; only sectors
+hidden by steel are reconstructed by reflection of visible wheel material.

@@ -1,0 +1,13 @@
+{
+  "kind": "halftone_soft_pulse",
+  "enabled_default": true,
+  "speed_default": 1,
+  "intensity_default": 0.15,
+  "disabled_draw": "main.png",
+  "affects_text": false,
+  "moves_layout": false,
+  "mask": "animation-mask.png",
+  "operation": "mix_white",
+  "maximum_mix": 0.07,
+  "period_seconds": 2.56
+}

@@ -1,0 +1,71 @@
+uniform float4x4 ViewProj;
+uniform texture2d image;
+uniform texture2d masks_a;
+uniform texture2d masks_b;
+uniform float4 target0;
+uniform float4 target1;
+uniform float4 target2;
+uniform float4 target3;
+uniform float4 target4;
+uniform float4 original0;
+uniform float4 original1;
+uniform float4 original2;
+uniform float4 original3;
+uniform float4 original4;
+uniform float4 geometry; // output width, output height, reference width, reference height
+uniform float4 controls; // hue radians, time, intensity, animation kind
+uniform float layer_hue;
+uniform float band_split;
+sampler_state tex {Filter=Linear;AddressU=Clamp;AddressV=Clamp;};
+struct Vert {float4 pos:POSITION;float2 uv:TEXCOORD0;};
+Vert VS(Vert v){Vert o;o.pos=mul(float4(v.pos.xyz,1),ViewProj);o.uv=v.uv;return o;}
+float2 layout_uv(float2 uv)
+{
+ float scale=geometry.y/geometry.w;
+ float yy=uv.y<band_split?uv.y/max(.001,band_split)*.5:.5+(uv.y-band_split)/max(.001,1-band_split)*.5;
+ float natural=geometry.z*scale;
+ // Keep end caps at uniform scale; reconstruct the quiet center. Default
+ // dimensions sample the approved 1920/1248 artwork without remapping.
+ float left=min(natural*.38,geometry.x*.42),right=min(natural*.09,geometry.x*.20);
+ float x=uv.x*geometry.x;
+ if(abs(natural-geometry.x)<.1)return float2(uv.x,yy);
+ if(x<=left)return float2(x/natural,yy);
+ if(x>=geometry.x-right)return float2((natural-(geometry.x-x))/natural,yy);
+ float quiet=natural*.48;
+ return float2((quiet+fmod(x-left,16*scale))/natural,yy);
+}
+float3 hue(float3 rgb,float angle)
+{
+ if(abs(angle)<.00001)return rgb;
+ float y=dot(rgb,float3(.2126,.7152,.0722));
+ float u=rgb.r-y,v=rgb.b-y;
+ float uu=u*cos(angle)-v*sin(angle),vv=u*sin(angle)+v*cos(angle);
+ float3 c=float3(uu,-(.2126*uu+.0722*vv)/.7152,vv);
+ float3 bound=float3(c.r>0?(1-y)/max(c.r,.00001):y/max(-c.r,.00001),c.g>0?(1-y)/max(c.g,.00001):y/max(-c.g,.00001),c.b>0?(1-y)/max(c.b,.00001):y/max(-c.b,.00001));
+ return saturate(y+c*min(1,min(bound.r,min(bound.g,bound.b))));
+}
+float4 tint(float4 p,float cover,float4 color,float4 original)
+{
+ if(cover<=0)return p;
+ float3 shifted=saturate(p.rgb+color.rgb-original.rgb);
+ p.rgb=lerp(p.rgb,shifted,cover);
+ p.a*=lerp(1,color.a,cover);return p;
+}
+float4 PS(Vert v):TARGET
+{
+ float2 uv=layout_uv(v.uv);
+ float4 p=image.Sample(tex,uv),a=masks_a.Sample(tex,uv),b=masks_b.Sample(tex,uv);
+ p=tint(p,a.r,target0,original0);p=tint(p,a.g,target1,original1);
+ p=tint(p,a.b,target2,original2);p=tint(p,a.a,target3,original3);p=tint(p,b.r,target4,original4);
+ p.rgb=lerp(p.rgb,hue(p.rgb,controls.x),b.g);
+ float pulse=.5-.5*cos(controls.y*6.2831853/2.56);
+ float breath=.5-.5*cos(controls.y*6.2831853/6.4);
+ float travel=exp(-pow((frac(v.uv.x-controls.y/6.4+.5)-.5)/.08,2));
+ float gain=controls.z*b.b*(controls.w==5?pulse*.07:controls.w==1?pow(.5+.5*cos((v.uv.x-controls.y/3.2)*18.84956),8)*.22:controls.w==9||controls.w==4?breath*.10:travel*.10);
+ p.rgb=lerp(p.rgb,controls.w==9?float3(0,0,0):float3(1,1,1),gain);
+ return float4(p.rgb*p.a,p.a);
+}
+float4 PSLayer(Vert v):TARGET
+{float4 p=image.Sample(tex,v.uv);p.rgb=hue(p.rgb,layer_hue);return float4(p.rgb*p.a,p.a);}
+technique Skin {pass {vertex_shader=VS(v);pixel_shader=PS(v);}}
+technique Layer {pass {vertex_shader=VS(v);pixel_shader=PSLayer(v);}}

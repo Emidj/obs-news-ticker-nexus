@@ -1,0 +1,62 @@
+{
+  "id": "las-vegas",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 34838,
+    "soft_alpha_pixels": 18624,
+    "opaque_pixels": 138538
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 156,
+    "soft_alpha_pixels": 8567,
+    "opaque_pixels": 26221
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      92,
+      21,
+      210,
+      53
+    ],
+    "subtitle": [
+      113,
+      57,
+      189,
+      74
+    ],
+    "upper": [
+      479,
+      13,
+      1855,
+      46
+    ],
+    "news": [
+      313,
+      51,
+      1849,
+      76
+    ],
+    "music_label": [
+      341,
+      13,
+      454,
+      45
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

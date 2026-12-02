@@ -1,0 +1,224 @@
+{
+  "method": "measured_raster_ink_bounds",
+  "horizontal_alignment_changed": false,
+  "max_vertical_error_px": 0.5,
+  "fields": [
+    {
+      "text": "YOUR CHANNEL",
+      "space": [
+        147,
+        19,
+        234,
+        54
+      ],
+      "ink_bounds": [
+        150,
+        33,
+        230,
+        40
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "ON AIR",
+      "space": [
+        150,
+        58,
+        223,
+        76
+      ],
+      "ink_bounds": [
+        158,
+        61,
+        214,
+        73
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "NOW PLAYING",
+      "space": [
+        302,
+        20,
+        447,
+        52
+      ],
+      "ink_bounds": [
+        304,
+        30,
+        431,
+        43
+      ],
+      "vertical_error_px": 0.5,
+      "horizontal_alignment": "left",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "Artist — Track title",
+      "space": [
+        457,
+        20,
+        1436,
+        52
+      ],
+      "ink_bounds": [
+        459,
+        29,
+        626,
+        43
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "left",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "23°C  MADRID",
+      "space": [
+        1446,
+        20,
+        1706,
+        52
+      ],
+      "ink_bounds": [
+        1515,
+        30,
+        1637,
+        43
+      ],
+      "vertical_error_px": 0.5,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "18:24:36",
+      "space": [
+        1716,
+        20,
+        1836,
+        52
+      ],
+      "ink_bounds": [
+        1740,
+        30,
+        1811,
+        43
+      ],
+      "vertical_error_px": 0.5,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "LATEST SUB — Alex   •   DAILY SUBS — 9   •   DAILY BITS — 1200   •   YOUR NEWS HEADLINE",
+      "space": [
+        302,
+        54,
+        1835,
+        79
+      ],
+      "ink_bounds": [
+        304,
+        60,
+        1165,
+        74
+      ],
+      "vertical_error_px": 0.5,
+      "horizontal_alignment": "left",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "BREAKING NEWS",
+      "space": [
+        41,
+        6,
+        328,
+        20
+      ],
+      "ink_bounds": [
+        116,
+        7,
+        254,
+        19
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "WE HAVE A HYPE TRAIN!",
+      "space": [
+        334,
+        6,
+        752,
+        20
+      ],
+      "ink_bounds": [
+        444,
+        7,
+        643,
+        19
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "LEVEL 3",
+      "space": [
+        758,
+        6,
+        952,
+        20
+      ],
+      "ink_bounds": [
+        822,
+        7,
+        887,
+        19
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "67%",
+      "space": [
+        958,
+        6,
+        1089,
+        20
+      ],
+      "ink_bounds": [
+        1008,
+        7,
+        1040,
+        19
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "02:14",
+      "space": [
+        1095,
+        6,
+        1210,
+        20
+      ],
+      "ink_bounds": [
+        1132,
+        7,
+        1173,
+        19
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    }
+  ],
+  "native_obs_validated": false
+}

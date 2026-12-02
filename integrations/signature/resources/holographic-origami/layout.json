@@ -1,0 +1,187 @@
+{
+  "schema": "nexus.signature.graphic-resource.v1",
+  "id": "holographic-origami",
+  "name": "Holographic Origami",
+  "planned_style_id": 20,
+  "resource_status": "assembled_for_integration",
+  "native_render_validated": false,
+  "base_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "alpha": "straight",
+  "color_space": "sRGB",
+  "reference_transform": {
+    "uniform_scale": 1.1904761904761905,
+    "scaled_source_size": [
+      1267,
+      100
+    ],
+    "source_cuts_scaled": [
+      643,
+      887
+    ],
+    "inserted_widths": [
+      326,
+      327
+    ],
+    "horizontal_stretch": false
+  },
+  "text_safe_rects": {
+    "header": [
+      124,
+      12,
+      256,
+      53
+    ],
+    "subtitle": [
+      139,
+      56,
+      249,
+      88
+    ],
+    "upper": [
+      521,
+      23,
+      1841,
+      53
+    ],
+    "news": [
+      399,
+      56,
+      1834,
+      88
+    ],
+    "music_label": [
+      360,
+      26,
+      488,
+      50
+    ]
+  },
+  "default_text_colors": {
+    "header": "#ffffff",
+    "subtitle": "#15152f",
+    "upper": "#ffffff",
+    "news": "#171728"
+  },
+  "default_background_colors": {
+    "header": "#26075b",
+    "music": "#060b25",
+    "news": "#c8c2f3",
+    "subtitle": "#d1bcfa",
+    "upper": "#060c28"
+  },
+  "music_plate_translation": [
+    -80,
+    0
+  ],
+  "text_rotation_degrees_ccw": {},
+  "plate_centroid_anchors": {
+    "header": [
+      189.98345638929828,
+      31.80981813348902
+    ],
+    "subtitle": [
+      193.67907360857305,
+      71.14074063355301
+    ]
+  },
+  "vertical_alignment": {
+    "method": "visible_ink_bounds_centered_on_physical_face",
+    "upper_shared_center_y": 38.0,
+    "news_center_y": 72.0,
+    "horizontal_alignment_changed": true,
+    "horizontal_change_scope": [
+      "header",
+      "subtitle"
+    ]
+  },
+  "text_baked_into_artwork": false,
+  "hue": {
+    "degrees": [
+      0,
+      360
+    ],
+    "neutral_values": [
+      0,
+      360
+    ],
+    "main_mask": "mask-accents.png",
+    "hype_mask": "mask-hype-accents.png",
+    "preserve_luminance": true
+  },
+  "hype": {
+    "width_policy": "existing_hype_width_setting; 0 = 0.65 * source_width",
+    "safe_rect": [
+      35,
+      8,
+      1213,
+      21
+    ],
+    "field_rects": {
+      "badge": [
+        38,
+        8,
+        328,
+        21
+      ],
+      "message": [
+        334,
+        8,
+        752,
+        21
+      ],
+      "level": [
+        758,
+        8,
+        952,
+        21
+      ],
+      "percent": [
+        958,
+        8,
+        1089,
+        21
+      ],
+      "remaining": [
+        1095,
+        8,
+        1210,
+        21
+      ]
+    },
+    "attach_y": 17,
+    "base_anchor": "unchanged",
+    "relative_top": -11,
+    "draw_order": [
+      "main",
+      "native_main_text",
+      "hype",
+      "native_hype_text"
+    ],
+    "overlap_policy": "hype_front_masks_only_overlap; no vertical gap"
+  },
+  "alpha_reconstruction": {
+    "main": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 33903,
+      "soft_alpha_pixels": 16997,
+      "opaque_pixels": 141100
+    },
+    "hype": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 4588,
+      "soft_alpha_pixels": 10077,
+      "opaque_pixels": 20279
+    }
+  },
+  "reference_source_sha256": "58855302f5615206dcc675ebb61daecda13a86dcfe465ee309f30f624e7ba992",
+  "restoration_note": "Original ornament retained outside restoration faces. Hidden text surfaces, exterior alpha and hidden gear sectors are reconstructed from flattened reference sheets."
+}

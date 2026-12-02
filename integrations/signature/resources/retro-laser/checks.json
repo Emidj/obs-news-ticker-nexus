@@ -1,0 +1,62 @@
+{
+  "id": "retro-laser",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 30750,
+    "soft_alpha_pixels": 27794,
+    "opaque_pixels": 133456
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 2802,
+    "soft_alpha_pixels": 11308,
+    "opaque_pixels": 20834
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      153,
+      18,
+      253,
+      52
+    ],
+    "subtitle": [
+      152,
+      54,
+      254,
+      77
+    ],
+    "upper": [
+      498,
+      19,
+      1859,
+      47
+    ],
+    "news": [
+      360,
+      54,
+      1860,
+      77
+    ],
+    "music_label": [
+      348,
+      22,
+      470,
+      44
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

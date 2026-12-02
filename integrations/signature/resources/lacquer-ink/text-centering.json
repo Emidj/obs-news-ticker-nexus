@@ -1,0 +1,224 @@
+{
+  "method": "measured_raster_ink_bounds",
+  "horizontal_alignment_changed": false,
+  "max_vertical_error_px": 0.5,
+  "fields": [
+    {
+      "text": "YOUR CHANNEL",
+      "space": [
+        160,
+        11,
+        310,
+        49
+      ],
+      "ink_bounds": [
+        162,
+        24,
+        307,
+        37
+      ],
+      "vertical_error_px": 0.5,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "ON AIR",
+      "space": [
+        184,
+        53,
+        260,
+        79
+      ],
+      "ink_bounds": [
+        194,
+        60,
+        250,
+        72
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "NOW PLAYING",
+      "space": [
+        372,
+        11,
+        517,
+        47
+      ],
+      "ink_bounds": [
+        374,
+        22,
+        501,
+        35
+      ],
+      "vertical_error_px": -0.5,
+      "horizontal_alignment": "left",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "Artist — Track title",
+      "space": [
+        527,
+        11,
+        1433,
+        47
+      ],
+      "ink_bounds": [
+        529,
+        22,
+        696,
+        36
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "left",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "23°C  MADRID",
+      "space": [
+        1443,
+        11,
+        1703,
+        47
+      ],
+      "ink_bounds": [
+        1512,
+        22,
+        1634,
+        35
+      ],
+      "vertical_error_px": -0.5,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "18:24:36",
+      "space": [
+        1713,
+        11,
+        1833,
+        47
+      ],
+      "ink_bounds": [
+        1738,
+        22,
+        1809,
+        35
+      ],
+      "vertical_error_px": -0.5,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "LATEST SUB — Alex   •   DAILY SUBS — 9   •   DAILY BITS — 1200   •   YOUR NEWS HEADLINE",
+      "space": [
+        372,
+        50,
+        1833,
+        84
+      ],
+      "ink_bounds": [
+        374,
+        60,
+        1235,
+        74
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "left",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "BREAKING NEWS",
+      "space": [
+        40,
+        4,
+        328,
+        20
+      ],
+      "ink_bounds": [
+        115,
+        6,
+        253,
+        18
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "WE HAVE A HYPE TRAIN!",
+      "space": [
+        334,
+        4,
+        752,
+        20
+      ],
+      "ink_bounds": [
+        444,
+        6,
+        643,
+        18
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "LEVEL 3",
+      "space": [
+        758,
+        4,
+        952,
+        20
+      ],
+      "ink_bounds": [
+        822,
+        6,
+        887,
+        18
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "67%",
+      "space": [
+        958,
+        4,
+        1089,
+        20
+      ],
+      "ink_bounds": [
+        1008,
+        6,
+        1040,
+        18
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    },
+    {
+      "text": "02:14",
+      "space": [
+        1095,
+        4,
+        1210,
+        20
+      ],
+      "ink_bounds": [
+        1132,
+        6,
+        1173,
+        18
+      ],
+      "vertical_error_px": 0.0,
+      "horizontal_alignment": "center",
+      "rotation_degrees_ccw": 0
+    }
+  ],
+  "native_obs_validated": false
+}

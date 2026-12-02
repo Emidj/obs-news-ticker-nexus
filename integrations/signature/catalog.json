@@ -1,0 +1,632 @@
+{
+  "schema": "nexus.signature.preparation.v1",
+  "category": {
+    "key": "signature",
+    "name": "Signature",
+    "planned_group_id": 2
+  },
+  "status": "initial_native_integration_validated_isolated_runtime",
+  "native_validation_report": "validation/signature-integration-20261202.json",
+  "native_renderer": "src/signature-render.h",
+  "resource_directory": "integrations/signature/resources",
+  "preview_directory": "creative/signature-finished",
+  "source_directory": "creative/normal-extravagantes-2026-12-01",
+  "output_directory": "creative/signature-preparation",
+  "existing_style_ids": {
+    "first": 0,
+    "last": 16,
+    "must_not_renumber": true
+  },
+  "requirements": {
+    "reference_width_px": 1920,
+    "new_source_upper_height_px": 50,
+    "new_source_lower_height_px": 50,
+    "new_source_base_height_px": 100,
+    "existing_source_height_policy": "preserve_current_upper_and_lower_height_on_style_change",
+    "decorations": "contained_within_existing_band_heights_no_extra_vertical_padding",
+    "hype_height_policy": "preserve_existing_hype_height_default_28_above_base",
+    "hype_width_policy": "same_as_existing_renderer_preserve_hype_width_setting_zero_means_65_percent_of_ticker_width",
+    "hype_reference_width_px": 1248,
+    "format": "normal_two_bands",
+    "default_artwork": "original_pixels_outside_explicit_restoration_masks",
+    "header": "native_editable_text_never_baked_DJ_EMIMAS",
+    "band_heights": "independent",
+    "news_modes": [
+      "static",
+      "continuous_scroll",
+      "dynamic_blocks",
+      "fade"
+    ],
+    "now_playing": "Playing_NEXUS_or_manual_or_JSON_fixed_width_ping_pong_song_fade",
+    "info": "weather_then_outer_clock_fixed_centered_slots",
+    "weather": "city_rotation_and_fade_preserved",
+    "colors": "editable_text_background_opacity_and_news_category_labels",
+    "hype": "dedicated_matching_artwork_one_line_short_above_no_gap_no_baseline_shift",
+    "hype_fields": [
+      "badge",
+      "message",
+      "level",
+      "percent",
+      "remaining_time"
+    ],
+    "hype_behavior": "editable_width_height_colors_message_blink_live_and_TEST_separation",
+    "locales": [
+      "es-ES",
+      "en-US",
+      "it-IT",
+      "fr-FR",
+      "de-DE"
+    ],
+    "author_credit": "a plugin from DjEmiMas",
+    "native_text_layer": "all_live_values_and_user_text_separate_from_artwork",
+    "resizing": "uniform_scale_only_reconstruct_missing_center_no_anisotropic_stretch",
+    "production_gate": "clean_skin_and_masks_and_hype_reference_and_native_comparison_required",
+    "data_separators": "native_dynamic_only_never_baked_into_skin",
+    "accent_hue": {
+      "control": "slider",
+      "range_degrees": [
+        0,
+        360
+      ],
+      "default": 0,
+      "neutral_values": [
+        0,
+        360
+      ],
+      "scope": "ornament_and_accent_mask_only",
+      "preserve": "luminance_material_alpha",
+      "playing_reference": "pro_hue"
+    },
+    "animations": {
+      "default_intensity": "subtle",
+      "controls": [
+        "enabled",
+        "speed",
+        "intensity"
+      ],
+      "off": "unchanged_static_artwork",
+      "text_and_layout": "never_moved_by_ornament_animation"
+    }
+  },
+  "styles": [
+    {
+      "number": 3,
+      "id": "royal-velvet",
+      "name": "Royal Velvet",
+      "planned_style_id": 17,
+      "sheet": "10-estilos-normales-extravagantes.png",
+      "crop": [
+        12,
+        390,
+        1076,
+        514
+      ],
+      "surfaces": {
+        "header": [
+          68,
+          417,
+          255,
+          454
+        ],
+        "subtitle": [
+          91,
+          460,
+          208,
+          484
+        ],
+        "upper": [
+          282,
+          420,
+          1025,
+          452
+        ],
+        "news": [
+          296,
+          454,
+          1028,
+          486
+        ]
+      },
+      "hype_material": "burgundy_velvet_gold_art_deco",
+      "animation": "gold_sheen"
+    },
+    {
+      "number": 5,
+      "id": "las-vegas",
+      "name": "Las Vegas",
+      "planned_style_id": 18,
+      "sheet": "10-estilos-normales-extravagantes.png",
+      "crop": [
+        12,
+        678,
+        1076,
+        785
+      ],
+      "surfaces": {
+        "header": [
+          76,
+          695,
+          249,
+          732
+        ],
+        "subtitle": [
+          109,
+          735,
+          209,
+          761
+        ],
+        "upper": [
+          304,
+          695,
+          1007,
+          723
+        ],
+        "news": [
+          275,
+          732,
+          1023,
+          759
+        ]
+      },
+      "hype_material": "ruby_lacquer_warm_marquee_bulbs",
+      "separator_cleanup_boxes": [
+        [
+          327,
+          18,
+          342,
+          47
+        ],
+        [
+          744,
+          18,
+          759,
+          47
+        ],
+        [
+          873,
+          18,
+          888,
+          47
+        ]
+      ],
+      "animation": "bulb_chase"
+    },
+    {
+      "number": 6,
+      "id": "toxic-graffiti",
+      "name": "Toxic Graffiti",
+      "planned_style_id": 19,
+      "sheet": "10-estilos-normales-extravagantes.png",
+      "crop": [
+        12,
+        818,
+        1076,
+        935
+      ],
+      "surfaces": {
+        "header": [
+          70,
+          838,
+          263,
+          881
+        ],
+        "subtitle": [
+          97,
+          877,
+          211,
+          904
+        ],
+        "upper": [
+          300,
+          839,
+          1045,
+          869
+        ],
+        "news": [
+          278,
+          877,
+          1031,
+          902
+        ]
+      },
+      "hype_material": "neon_paint_torn_stickers_black_lane",
+      "animation": "paint_glints"
+    },
+    {
+      "number": 9,
+      "id": "holographic-origami",
+      "name": "Holographic Origami",
+      "planned_style_id": 20,
+      "sheet": "10-estilos-normales-extravagantes.png",
+      "crop": [
+        12,
+        1210,
+        1076,
+        1294
+      ],
+      "surfaces": {
+        "header": [
+          93,
+          1214,
+          287,
+          1251
+        ],
+        "subtitle": [
+          125,
+          1252,
+          244,
+          1278
+        ],
+        "upper": [
+          300,
+          1219,
+          1056,
+          1253
+        ],
+        "news": [
+          304,
+          1253,
+          1044,
+          1277
+        ]
+      },
+      "hype_material": "folded_holographic_coral_blue_lavender",
+      "separator_cleanup_boxes": [
+        [
+          333,
+          17,
+          348,
+          46
+        ],
+        [
+          866,
+          17,
+          881,
+          46
+        ]
+      ],
+      "animation": "facet_reflection"
+    },
+    {
+      "number": 10,
+      "id": "retro-laser",
+      "name": "Retro Laser",
+      "planned_style_id": 21,
+      "sheet": "10-estilos-normales-extravagantes.png",
+      "crop": [
+        12,
+        1318,
+        1076,
+        1411
+      ],
+      "surfaces": {
+        "header": [
+          132,
+          1330,
+          313,
+          1366
+        ],
+        "subtitle": [
+          153,
+          1367,
+          281,
+          1391
+        ],
+        "upper": [
+          312,
+          1333,
+          1053,
+          1363
+        ],
+        "news": [
+          309,
+          1366,
+          1053,
+          1392
+        ]
+      },
+      "hype_material": "magenta_cyan_laser_synthwave_grid",
+      "separator_cleanup_boxes": [
+        [
+          347,
+          18,
+          362,
+          44
+        ],
+        [
+          760,
+          18,
+          775,
+          44
+        ],
+        [
+          886,
+          18,
+          901,
+          44
+        ]
+      ],
+      "animation": "neon_pulse"
+    },
+    {
+      "number": 13,
+      "id": "pop-art-riot",
+      "name": "Pop Art Riot",
+      "planned_style_id": 22,
+      "sheet": "10-estilos-normales-extravagantes-II.png",
+      "crop": [
+        10,
+        385,
+        1078,
+        508
+      ],
+      "surfaces": {
+        "header": [
+          60,
+          403,
+          306,
+          482
+        ],
+        "subtitle": [
+          162,
+          460,
+          246,
+          493
+        ],
+        "upper": [
+          353,
+          415,
+          1027,
+          444
+        ],
+        "news": [
+          342,
+          451,
+          1059,
+          482
+        ]
+      },
+      "hype_material": "comic_halftone_yellow_red_cyan_black",
+      "separator_cleanup_boxes": [
+        [
+          504,
+          31,
+          519,
+          59
+        ],
+        [
+          709,
+          31,
+          724,
+          59
+        ],
+        [
+          889,
+          31,
+          904,
+          59
+        ]
+      ],
+      "animation": "halftone_soft_pulse"
+    },
+    {
+      "number": 21,
+      "id": "kinetic-watchmaker",
+      "name": "Kinetic Watchmaker",
+      "planned_style_id": 23,
+      "sheet": "10-estilos-normales-extravagantes-III.png",
+      "crop": [
+        6,
+        91,
+        1153,
+        192
+      ],
+      "surfaces": {
+        "header": [
+          96,
+          113,
+          282,
+          141
+        ],
+        "subtitle": [
+          145,
+          147,
+          250,
+          167
+        ],
+        "upper": [
+          313,
+          109,
+          1059,
+          139
+        ],
+        "news": [
+          308,
+          141,
+          1061,
+          168
+        ]
+      },
+      "hype_material": "titanium_gears_copper_screws",
+      "animation": "slow_gear_rotation"
+    },
+    {
+      "number": 22,
+      "id": "porcelain-wave",
+      "name": "Porcelain Wave",
+      "planned_style_id": 24,
+      "sheet": "10-estilos-normales-extravagantes-III.png",
+      "crop": [
+        6,
+        216,
+        1153,
+        324
+      ],
+      "surfaces": {
+        "header": [
+          132,
+          241,
+          316,
+          272
+        ],
+        "subtitle": [
+          169,
+          278,
+          257,
+          303
+        ],
+        "upper": [
+          316,
+          235,
+          1058,
+          266
+        ],
+        "news": [
+          317,
+          272,
+          1062,
+          303
+        ]
+      },
+      "hype_material": "white_porcelain_cobalt_botanical",
+      "animation": "glaze_sheen"
+    },
+    {
+      "number": 23,
+      "id": "woven-signal",
+      "name": "Woven Signal",
+      "planned_style_id": 25,
+      "sheet": "10-estilos-normales-extravagantes-III.png",
+      "crop": [
+        8,
+        345,
+        1153,
+        456
+      ],
+      "surfaces": {
+        "header": [
+          114,
+          370,
+          310,
+          400
+        ],
+        "subtitle": [
+          165,
+          409,
+          265,
+          430
+        ],
+        "upper": [
+          329,
+          368,
+          1060,
+          400
+        ],
+        "news": [
+          328,
+          406,
+          1054,
+          432
+        ]
+      },
+      "hype_material": "terracotta_saffron_navy_woven_seams",
+      "animation": "stitch_sheen"
+    },
+    {
+      "number": 26,
+      "id": "paper-theatre",
+      "name": "Paper Theatre",
+      "planned_style_id": 26,
+      "sheet": "10-estilos-normales-extravagantes-III.png",
+      "crop": [
+        5,
+        756,
+        1155,
+        860
+      ],
+      "surfaces": {
+        "header": [
+          137,
+          776,
+          312,
+          809
+        ],
+        "subtitle": [
+          169,
+          816,
+          275,
+          839
+        ],
+        "upper": [
+          323,
+          774,
+          1063,
+          804
+        ],
+        "news": [
+          327,
+          811,
+          1064,
+          837
+        ]
+      },
+      "hype_material": "layered_teal_coral_cream_papercut",
+      "animation": "layer_shadow_breath"
+    },
+    {
+      "number": 29,
+      "id": "lacquer-ink",
+      "name": "Lacquer Ink",
+      "planned_style_id": 27,
+      "sheet": "10-estilos-normales-extravagantes-III.png",
+      "crop": [
+        6,
+        1129,
+        1153,
+        1219
+      ],
+      "surfaces": {
+        "header": [
+          125,
+          1140,
+          312,
+          1174
+        ],
+        "subtitle": [
+          171,
+          1181,
+          272,
+          1203
+        ],
+        "upper": [
+          329,
+          1140,
+          1063,
+          1171
+        ],
+        "news": [
+          328,
+          1175,
+          1063,
+          1200
+        ]
+      },
+      "hype_material": "black_urushi_vermilion_white_sumi",
+      "separator_cleanup_boxes": [
+        [
+          771,
+          12,
+          786,
+          41
+        ],
+        [
+          933,
+          12,
+          948,
+          41
+        ]
+      ],
+      "animation": "lacquer_sheen"
+    }
+  ]
+}

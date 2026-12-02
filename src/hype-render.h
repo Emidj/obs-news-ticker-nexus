@@ -3,6 +3,7 @@
 static void render_hype(struct ticker *t)
 {
  if(!t->hype_enabled||t->hype_alpha<=.001f)return;
+ if(signature_style(t->style)){signature_hype(t);return;}
  float w=t->hype_width?fminf(t->width,t->hype_width):t->width*.65f,h=t->hype_height;
  if(w<1||h<1)return;
  if(!t->hype_render)t->hype_render=gs_texrender_create(GS_RGBA,GS_ZS_NONE);

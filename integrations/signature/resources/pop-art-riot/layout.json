@@ -1,0 +1,183 @@
+{
+  "schema": "nexus.signature.graphic-resource.v1",
+  "id": "pop-art-riot",
+  "name": "Pop Art Riot",
+  "planned_style_id": 22,
+  "resource_status": "assembled_for_integration",
+  "native_render_validated": false,
+  "base_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "alpha": "straight",
+  "color_space": "sRGB",
+  "reference_transform": {
+    "uniform_scale": 0.8130081300813008,
+    "scaled_source_size": [
+      868,
+      100
+    ],
+    "source_cuts_scaled": [
+      312,
+      608
+    ],
+    "inserted_widths": [
+      526,
+      526
+    ],
+    "horizontal_stretch": false
+  },
+  "text_safe_rects": {
+    "header": [
+      67,
+      25,
+      206,
+      63
+    ],
+    "subtitle": [
+      135,
+      63,
+      183,
+      81
+    ],
+    "upper": [
+      273,
+      22,
+      1860,
+      46
+    ],
+    "news": [
+      272,
+      54,
+      1860,
+      75
+    ]
+  },
+  "default_text_colors": {
+    "header": "#111111",
+    "subtitle": "#ffffff",
+    "upper": "#111111",
+    "news": "#111111"
+  },
+  "default_background_colors": {
+    "header": "#fede05",
+    "news": "#fdf5df",
+    "subtitle": "#f70332",
+    "upper": "#fef5df"
+  },
+  "music_plate_translation": [
+    0,
+    0
+  ],
+  "text_rotation_degrees_ccw": {
+    "header": 7.0,
+    "subtitle": 7.0
+  },
+  "plate_centroid_anchors": {
+    "header": [
+      136.8244711377932,
+      43.68007273394844
+    ],
+    "subtitle": [
+      159.0679579247802,
+      72.0020197486535
+    ]
+  },
+  "vertical_alignment": {
+    "method": "visible_ink_bounds_centered_on_physical_face",
+    "upper_shared_center_y": 34.0,
+    "news_center_y": 64.5,
+    "horizontal_alignment_changed": true,
+    "horizontal_change_scope": [
+      "header",
+      "subtitle"
+    ]
+  },
+  "text_baked_into_artwork": false,
+  "hue": {
+    "degrees": [
+      0,
+      360
+    ],
+    "neutral_values": [
+      0,
+      360
+    ],
+    "main_mask": "mask-accents.png",
+    "hype_mask": "mask-hype-accents.png",
+    "preserve_luminance": true
+  },
+  "hype": {
+    "width_policy": "existing_hype_width_setting; 0 = 0.65 * source_width",
+    "safe_rect": [
+      37,
+      10,
+      1213,
+      20
+    ],
+    "field_rects": {
+      "badge": [
+        40,
+        10,
+        328,
+        20
+      ],
+      "message": [
+        334,
+        10,
+        752,
+        20
+      ],
+      "level": [
+        758,
+        10,
+        952,
+        20
+      ],
+      "percent": [
+        958,
+        10,
+        1089,
+        20
+      ],
+      "remaining": [
+        1095,
+        10,
+        1210,
+        20
+      ]
+    },
+    "attach_y": 21,
+    "base_anchor": "unchanged",
+    "relative_top": -7,
+    "draw_order": [
+      "main",
+      "native_main_text",
+      "hype",
+      "native_hype_text"
+    ],
+    "overlap_policy": "hype_front_masks_only_overlap; no vertical gap"
+  },
+  "alpha_reconstruction": {
+    "main": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 22227,
+      "soft_alpha_pixels": 57799,
+      "opaque_pixels": 111974
+    },
+    "hype": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 1,
+      "soft_alpha_pixels": 9652,
+      "opaque_pixels": 25291
+    }
+  },
+  "reference_source_sha256": "bdf50f0f0e5cc6685ebbf045b8ab695713b10f2550d7e260189be0c19a1dd381",
+  "restoration_note": "Original ornament retained outside restoration faces. Hidden text surfaces, exterior alpha and hidden gear sectors are reconstructed from flattened reference sheets."
+}

@@ -16,6 +16,12 @@ try {
         branding='installer/branding/nexus-sidebar.png'
         'app-icon'='installer/branding/nexus.ico'
         effect='data/effects/ticker-fade.effect'
+        'signature-effect'='data/effects/signature.effect'
+        'signature-guide'='docs/signature-native-integration.md'
+        'release-110'='docs/RELEASE-1.1.0.md'
+        'release-111'='docs/RELEASE-1.1.1.md'
+        'release-112'='docs/RELEASE-1.1.2.md'
+        'weather-cities-provenance'='data/weather-cities-provenance.json'
         'map-artwork'='data/graphics/broadcast-reference.png'
         'design-artwork'='data/graphics/broadcast-designs.png'
         'compact-artwork'='data/graphics/compact-reference.png'
@@ -34,6 +40,22 @@ try {
         'core-contract'='core/shared/core-contract.json'
         'ticker-contract'='shared/ticker-contract.json'
     }
+    $extra = [ordered]@{
+        'data/obs-plugins/obs-news-ticker-nexus/effects/signature.effect'='signature-effect'
+        'data/obs-plugins/obs-news-ticker-nexus/docs/signature-native-integration.md'='signature-guide'
+        'data/obs-plugins/obs-news-ticker-nexus/docs/RELEASE-1.1.0.md'='release-110'
+        'data/obs-plugins/obs-news-ticker-nexus/docs/RELEASE-1.1.1.md'='release-111'
+        'data/obs-plugins/obs-news-ticker-nexus/docs/RELEASE-1.1.2.md'='release-112'
+        'data/obs-plugins/obs-news-ticker-nexus/weather-cities-provenance.json'='weather-cities-provenance'
+    }
+    $index=0
+    foreach($asset in (Get-ChildItem -LiteralPath 'data/graphics/signature' -Recurse -File -Filter '*.png' | Sort-Object FullName)) {
+        $relative=$asset.FullName.Substring((Join-Path $project 'data').Length+1).Replace('\','/')
+        $key='signature-asset-'+$index; $index++
+        $files[$key]=$asset.FullName
+        $extra['data/obs-plugins/obs-news-ticker-nexus/'+$relative]=$key
+    }
+    if($index -lt 66){throw 'Signature runtime assets missing; build the plugin first.'}
     if ((Get-Item $files.core).VersionInfo.ProductVersion -ne '1.3.1') { throw 'Core no compilado o versiÃ³n incorrecta.' }
     $previous = (Get-Content shared/known-previous-core.json -Raw | ConvertFrom-Json).SHA256
     $previousTicker = (Get-Content shared/known-previous-core.json -Raw | ConvertFrom-Json).Ticker120SHA256
@@ -42,20 +64,23 @@ try {
         $hash = (Get-FileHash -LiteralPath $files[$name]).Hash.ToLowerInvariant()
         '{"'+$name+'","'+$hash+'"}'
     }
-    $metadata = 'using System.Collections.Generic; internal static class Payload { public const string Version="'+$version+'",PreviousCoreHash="'+$previous+'",PreviousTickerCoreHash="'+$previousTicker+'",PreviousHypeCoreHash="'+$previousHype+'"; public static readonly Dictionary<string,string> Hashes=new Dictionary<string,string>{'+($hashes -join ',')+'}; }'
+    $extraRows=foreach($name in $extra.Keys){'{"'+$name+'","'+$extra[$name]+'"}'}
+    $metadata = 'using System.Collections.Generic; internal static class Payload { public const string Version="'+$version+'",PreviousCoreHash="'+$previous+'",PreviousTickerCoreHash="'+$previousTicker+'",PreviousHypeCoreHash="'+$previousHype+'"; public static readonly Dictionary<string,string> Hashes=new Dictionary<string,string>{'+($hashes -join ',')+'}; public static readonly Dictionary<string,string> ExtraFiles=new Dictionary<string,string>{'+($extraRows -join ',')+'}; }'
     [IO.File]::WriteAllText((Join-Path $project 'build/InstallerPayload.cs'),$metadata,(New-Object Text.UTF8Encoding($false)))
     New-Item -ItemType Directory -Force dist | Out-Null
     $destination = Join-Path $project ("dist/OBS-News-Ticker-NEXUS-"+$version+"-Windows-x64-Setup.exe")
-    $arguments = @('/nologo','/target:winexe','/platform:x64','/optimize+','/win32icon:installer/branding/nexus.ico','/win32manifest:installer/app.manifest',"/out:$destination",'/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/reference:System.Web.Extensions.dll','/reference:System.Core.dll')
+    $appManifest=(Get-Content installer/app.manifest -Raw).Replace('version="1.0.0.0"',('version="'+$version+'.0"'))
+    [IO.File]::WriteAllText((Join-Path $project 'build/installer.manifest'),$appManifest)
+    $arguments = @('/nologo','/target:winexe','/platform:x64','/optimize+','/win32icon:installer/branding/nexus.ico','/win32manifest:build/installer.manifest',"/out:$destination",'/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/reference:System.Web.Extensions.dll','/reference:System.Core.dll')
     foreach ($name in $files.Keys) { $arguments += '/resource:'+($files[$name])+','+$name }
     $arguments += @((Join-Path $project 'installer\Setup.cs'),(Join-Path $project 'installer\I18n.cs'),(Join-Path $project 'build\InstallerPayload.cs'))
     & 'C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe' @arguments
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar el instalador.' }
-    $testManifest = (Get-Content installer/app.manifest -Raw).Replace('requireAdministrator','asInvoker')
+    $testManifest = $appManifest.Replace('requireAdministrator','asInvoker')
     [IO.File]::WriteAllText((Join-Path $project 'build/installer-test.manifest'),$testManifest)
     $testArguments = $arguments | ForEach-Object {
         if ($_ -eq "/out:$destination") { '/out:'+(Join-Path $project 'build/installer-test.exe') }
-        elseif ($_ -eq '/win32manifest:installer/app.manifest') { '/win32manifest:build/installer-test.manifest' }
+        elseif ($_ -eq '/win32manifest:build/installer.manifest') { '/win32manifest:build/installer-test.manifest' }
         else { $_ }
     }
     & 'C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe' @testArguments

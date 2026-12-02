@@ -1,6 +1,9 @@
 uniform float4x4 ViewProj;
 uniform texture2d image;
 uniform float opacity;
+uniform float4 news_ranges[6];
+uniform float4 news_base;
+uniform float4 news_label;
 uniform float4 glow_color;
 uniform float map_time;
 uniform float map_opacity;
@@ -44,6 +47,14 @@ float4 PS(Vertex input) : TARGET
     // The input is premultiplied; fade RGB and alpha by the same factor.
     return image.Sample(linear_sampler, input.uv) * opacity;
 }
+float4 PSNewsText(Vertex input) : TARGET
+{
+    float4 color=news_base;
+    for(int i=0;i<6;i++)if((input.uv.x>=news_ranges[i].x&&input.uv.x<news_ranges[i].y)||(input.uv.x>=news_ranges[i].z&&input.uv.x<news_ranges[i].w))color=news_label;
+    color.a*=image.Sample(linear_sampler,input.uv).a;
+    return color;
+}
+technique NewsText {pass {vertex_shader=VS(input);pixel_shader=PSNewsText(input);}}
 float4 PSGlow(Vertex input) : TARGET
 {
     float2 p = input.uv * 2.0 - 1.0;

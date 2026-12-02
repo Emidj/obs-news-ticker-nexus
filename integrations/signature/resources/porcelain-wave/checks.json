@@ -1,0 +1,56 @@
+{
+  "id": "porcelain-wave",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 24078,
+    "soft_alpha_pixels": 17018,
+    "opaque_pixels": 150904
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 2621,
+    "soft_alpha_pixels": 7661,
+    "opaque_pixels": 24662
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      143,
+      15,
+      246,
+      55
+    ],
+    "subtitle": [
+      154,
+      57,
+      221,
+      76
+    ],
+    "upper": [
+      310,
+      21,
+      1837,
+      47
+    ],
+    "news": [
+      310,
+      49,
+      1834,
+      90
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

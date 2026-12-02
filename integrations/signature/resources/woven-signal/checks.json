@@ -1,0 +1,56 @@
+{
+  "id": "woven-signal",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 27657,
+    "soft_alpha_pixels": 17176,
+    "opaque_pixels": 147167
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 2511,
+    "soft_alpha_pixels": 9223,
+    "opaque_pixels": 23210
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      147,
+      19,
+      234,
+      54
+    ],
+    "subtitle": [
+      150,
+      58,
+      223,
+      76
+    ],
+    "upper": [
+      302,
+      20,
+      1836,
+      52
+    ],
+    "news": [
+      302,
+      54,
+      1835,
+      79
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

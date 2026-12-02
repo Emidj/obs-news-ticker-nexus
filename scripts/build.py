@@ -52,6 +52,7 @@ def run(args):
     subprocess.run([str(x) for x in args], cwd=ROOT, env=ENV, check=True)
 
 def main():
+    runpy.run_path(str(ROOT/"scripts/stage-signature.py"),run_name="__main__")
     runpy.run_path(str(ROOT/"scripts/localization.py"),run_name="__main__")
     BUILD.mkdir(exist_ok=True)
     version=(ROOT/'VERSION').read_text().strip()

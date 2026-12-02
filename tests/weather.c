@@ -7,34 +7,34 @@
 #include "../src/now-playing.h"
 static int checks,failures;
 static void check(const char *name,bool ok){printf("%s %s\n",ok?"PASS":"FAIL",name);checks++;failures+=!ok;}
-static void current(char *out,const char *temperature,const char *code,const char *day,const char *unit,double time)
+static void current(char *out,const char *temperature,const char *symbol,const char *unit,const char *time)
 {
-    snprintf(out,2048,"{\"current_units\":{\"time\":\"unixtime\",\"temperature_2m\":\"%s\"},\"current\":{\"time\":%.0f,\"temperature_2m\":%s,\"weather_code\":%s,\"is_day\":%s}}",unit,time,temperature,code,day);
+    snprintf(out,2048,"{\"properties\":{\"meta\":{\"updated_at\":\"2026-12-02T09:00:00Z\",\"units\":{\"air_temperature\":\"%s\"}},\"timeseries\":[{\"time\":\"%s\",\"data\":{\"instant\":{\"details\":{\"air_temperature\":%s}},\"next_1_hours\":{\"summary\":{\"symbol_code\":\"%s\"}}}}]}}",unit,time,temperature,symbol);
 }
 int main(int argc,char **argv)
 {
     if(!obs_startup("en-US",NULL,NULL))return 2;
-    const char *location="{\"results\":[{\"name\":\"Madrid\",\"country_code\":\"ES\",\"latitude\":40.4,\"longitude\":-3.7}]}";
     double lat,lon;char city[192],json[2048],text[512];struct weather_sample sample;
-    check("resolved city includes country",weather_parse_location(location,strlen(location),&lat,&lon,city,sizeof(city))&&!strcmp(city,"Madrid (ES)")&&lat==40.4&&lon==-3.7);
-    check("empty geocoding results rejected",!weather_parse_location("{}",2,&lat,&lon,city,sizeof(city))&&!city[0]);
-    check("location without coordinates rejected",!weather_parse_location("{\"results\":[{\"name\":\"Madrid\",\"country_code\":\"ES\"}]}",54,&lat,&lon,city,sizeof(city)));
-    check("truncated JSON rejected",!weather_parse_location(location,10,&lat,&lon,city,sizeof(city)));
-    check("small city destination rejected",!weather_parse_location(location,strlen(location),&lat,&lon,city,3));
-    current(json,"21.4","0","1","°C",10000);check("valid model current accepted",weather_parse_current(json,strlen(json),10000,&sample)&&sample.temperature==21.4&&sample.code==0&&sample.day);
-    snprintf(sample.city,sizeof(sample.city),"Madrid (ES)");weather_format(&sample,10000,text,sizeof(text));check("temperature and city without embedded provider name",strstr(text,"21°C Madrid (ES)")&&!strstr(text,"Open-Meteo"));
-    weather_format(&sample,12000,text,sizeof(text));check("cached value expires",!text[0]);
-    weather_format(&sample,9000,text,sizeof(text));check("future value hidden",!text[0]);
-    current(json,"null","0","1","°C",10000);check("null temperature rejected",!weather_parse_current(json,strlen(json),10000,&sample));
-    current(json,"\"21\"","0","1","°C",10000);check("string temperature rejected",!weather_parse_current(json,strlen(json),10000,&sample));
-    current(json,"21","0","1","°F",10000);check("wrong unit rejected",!weather_parse_current(json,strlen(json),10000,&sample));
-    current(json,"200","0","1","°C",10000);check("impossible temperature rejected",!weather_parse_current(json,strlen(json),10000,&sample));
-    current(json,"21","4","1","°C",10000);check("unknown WMO code rejected",!weather_parse_current(json,strlen(json),10000,&sample));
-    current(json,"21","1e100","1","°C",10000);check("huge weather code rejected before conversion",!weather_parse_current(json,strlen(json),10000,&sample));
-    current(json,"21","61","2","°C",10000);check("invalid day flag rejected",!weather_parse_current(json,strlen(json),10000,&sample));
-    current(json,"21","61","0","°C",7000);check("old provider timestamp rejected",!weather_parse_current(json,strlen(json),10000,&sample)&&sample.status==WEATHER_STALE);
-    current(json,"21","61","0","°C",11000);check("future provider timestamp rejected",!weather_parse_current(json,strlen(json),10000,&sample)&&sample.status==WEATHER_STALE);
-    current(json,"-3","73","0","°C",10000);check("snow and negative temperature accepted",weather_parse_current(json,strlen(json),10000,&sample)&&sample.code==73&&!sample.day);
+    const double now=1796206500; /* 2026-12-02 10:15 UTC */
+    check("offline custom city and ISO country",weather_resolve_location("Valencia, ES",&lat,&lon,city,sizeof(city))&&strstr(city,"(ES)")&&lat>39&&lat<40);
+    check("offline custom city and full country",weather_resolve_location("Valencia, Spain",&lat,&lon,city,sizeof(city))&&strstr(city,"(ES)"));
+    check("offline accents and saved selection",weather_resolve_location("Malaga (ES)",&lat,&lon,city,sizeof(city))&&strstr(city,"(ES)"));
+    check("unknown city rejected",!weather_resolve_location("NoSuchTown987654",&lat,&lon,city,sizeof(city)));
+    check("small destination rejected",!weather_resolve_location("Valencia, ES",&lat,&lon,city,3));
+    current(json,"21.4","clearsky_day","celsius","2026-12-02T10:00:00Z");check("MET hourly forecast accepted",weather_parse_current(json,strlen(json),now,&sample)&&sample.temperature==21.4&&sample.code==0&&sample.day);
+    snprintf(sample.city,sizeof(sample.city),"Madrid (ES)");weather_format(&sample,now,text,sizeof(text));check("temperature without embedded provider name",strstr(text,"21°C Madrid (ES)")&&!strstr(text,"MET Norway"));
+    weather_format(&sample,now+6000,text,sizeof(text));check("expired hourly value hidden",!text[0]);
+    weather_format(&sample,now-2000,text,sizeof(text));check("future value hidden",!text[0]);
+    current(json,"null","clearsky_day","celsius","2026-12-02T10:00:00Z");check("null temperature rejected",!weather_parse_current(json,strlen(json),now,&sample));
+    current(json,"\"21\"","clearsky_day","celsius","2026-12-02T10:00:00Z");check("string temperature rejected",!weather_parse_current(json,strlen(json),now,&sample));
+    current(json,"21","clearsky_day","fahrenheit","2026-12-02T10:00:00Z");check("wrong unit rejected",!weather_parse_current(json,strlen(json),now,&sample));
+    current(json,"200","clearsky_day","celsius","2026-12-02T10:00:00Z");check("impossible temperature rejected",!weather_parse_current(json,strlen(json),now,&sample));
+    current(json,"21","bogus","celsius","2026-12-02T10:00:00Z");check("unknown symbol rejected",!weather_parse_current(json,strlen(json),now,&sample));
+    current(json,"21","rain","celsius","2026-12-02T06:00:00Z");check("old hourly value rejected",!weather_parse_current(json,strlen(json),now,&sample));
+    current(json,"21","rain","celsius","2026-12-02T11:00:00Z");check("future hourly value rejected",!weather_parse_current(json,strlen(json),now,&sample));
+    current(json,"-3","snowshowers_night","celsius","2026-12-02T10:00:00Z");check("snow at night accepted",weather_parse_current(json,strlen(json),now,&sample)&&sample.code==73&&!sample.day);
+    current(json,"21","rainandthunder","celsius","2026-12-02T10:00:00Z");check("thunder takes priority over rain",weather_parse_current(json,strlen(json),now,&sample)&&sample.code==95);
+    check("truncated JSON rejected",!weather_parse_current(json,12,now,&sample));
     check("worker starts without network subscriptions",weather_start());
     check("blank city rejected",!weather_acquire("   "));
     check("control characters rejected",!weather_acquire("Madrid\n"));
@@ -82,7 +82,7 @@ int main(int argc,char **argv)
         check("same city shares a session",a&&a==b);weather_release(a);
         for(int i=0;i<300;i++){Sleep(100);weather_read(b,&sample);if(sample.status!=WEATHER_WAITING)break;}
         weather_format(&sample,np_now(),text,sizeof(text));printf("LIVE status=%d text=%s\n",sample.status,text);
-        check("real HTTPS geocoding and current weather",sample.status==WEATHER_READY&&strstr(sample.city,"Madrid")&&!strstr(text,"Open-Meteo"));
+        check("real MET Norway HTTPS forecast",sample.status==WEATHER_READY&&strstr(sample.city,"Madrid")&&!strstr(text,"Open-Meteo"));
         weather_release(b);
     }
     weather_stop();obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;

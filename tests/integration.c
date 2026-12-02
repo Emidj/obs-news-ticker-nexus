@@ -444,6 +444,39 @@ static void weather_live(obs_source_t *source)
     obs_data_release(s);
 }
 #include "hype-render-checks.h"
+static void news_label_checks(obs_source_t *source)
+{
+    HMODULE core=LoadLibraryW(L"build/twitch-fixture/nexus-twitch-core.dll");
+    HMODULE frontend=LoadLibraryW(L"build/twitch-fixture/obs-frontend-api.dll");
+    void (*post)(void)=(void(*)(void))(void*)GetProcAddress(GetModuleHandleW(L"obs-news-ticker-nexus.dll"),"obs_module_post_load");
+    void (*finish)(enum obs_frontend_event)=(void(*)(enum obs_frontend_event))(void*)GetProcAddress(frontend,"fixture_frontend_emit");
+    void (*emit)(const NexusTickerSnapshot*)=(void(*)(const NexusTickerSnapshot*))(void*)GetProcAddress(core,"fixture_emit_feed");
+    post();finish(OBS_FRONTEND_EVENT_FINISHED_LOADING);
+    NexusTickerSnapshot feed={0};feed.size=sizeof(feed);feed.version=1;feed.kind=1;feed.active=feed.authorized=1;feed.instance=1;strcpy(feed.account,"fixture-channel");feed.daily_bits=250;
+    feed.latest[0].present=1;strcpy(feed.latest[0].actor,"FollowerName");strcpy(feed.latest[0].id,"label-follow");emit(&feed);
+    obs_data_t *settings=obs_source_get_settings(source);
+    const char *flags[]={"twitch_follow","twitch_sub","twitch_cheer","twitch_gift","raid_enabled","twitch_daily_subs","twitch_daily_bits"};
+    for(int i=0;i<7;i++)obs_data_set_bool(settings,flags[i],i==0||i==6);
+    for(int i=0;i<5;i++){char key[40];snprintf(key,sizeof(key),i?"lower_text_%d":"lower_text",i+1);obs_data_set_string(settings,key,"");}
+    obs_data_set_int(settings,"width",1370);obs_data_set_int(settings,"upper_height",42);obs_data_set_int(settings,"lower_height",42);
+    obs_data_set_bool(settings,"news_label_custom",true);obs_data_set_int(settings,"news_label_color",0xff00ff00);obs_data_set_int(settings,"lower_text_color",0xffffffff);
+    const int styles[]={0,1,10,11};
+    for(int style=0;style<4;style++)for(int mode=0;mode<4;mode++){
+        obs_data_set_bool(settings,"twitch_follow",styles[style]!=11);
+        obs_data_set_int(settings,"style",styles[style]);obs_data_set_int(settings,"motion",mode);apply(source,settings);os_sleep_ms(350);settle();
+        for(int frame=0;frame<3;frame++){uint8_t *warmup=capture(source);free(warmup);settle();}
+        uint8_t *pixels=capture(source);uint32_t w=obs_source_get_width(source),h=obs_source_get_height(source);unsigned green=0,white=0;
+        for(uint32_t y=0;y<h;y++)for(uint32_t x=0;x<w;x++){const uint8_t *p=pixels+((size_t)y*w+x)*4;
+            if(p[1]>150&&p[1]>p[0]*2&&p[1]>p[2]*2)green++;
+            if(p[0]>200&&p[1]>200&&p[2]>200)white++;
+        }
+        printf("LABEL style=%d mode=%d green=%u white=%u text=%s\n",styles[style],mode,green,white,capture_lower);
+        char path[128];snprintf(path,sizeof(path),"validation/news-label-%d-%d.rgba",styles[style],mode);FILE *file=fopen(path,"wb");fwrite(pixels,1,(size_t)w*h*4,file);fclose(file);
+        check("news label color renders without changing event values",green>3&&white>3);free(pixels);
+    }
+    obs_data_release(settings);
+}
+#include "signature-checks.h"
 int main(int argc,char **argv)
 {
     if(argc!=4) return 2;
@@ -459,6 +492,10 @@ int main(int argc,char **argv)
     snprintf(graphics,sizeof(graphics),"%s/bin/64bit/libobs-d3d11.dll",argv[1]);
     snprintf(textdll,sizeof(textdll),"%s/obs-plugins/64bit/obs-text.dll",argv[1]);
     snprintf(textdata,sizeof(textdata),"%s/data/obs-plugins/obs-text",argv[1]);
+    if(GetFileAttributesA(textdll)==INVALID_FILE_ATTRIBUTES){
+        snprintf(textdll,sizeof(textdll),"%s/core/obs-text/obs-text.dll",argv[1]);
+        snprintf(textdata,sizeof(textdata),"%s/core/obs-text/data",argv[1]);
+    }
     if(!obs_startup("es-ES",NULL,NULL)) return 3;
     #pragma clang diagnostic push
     #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -475,6 +512,8 @@ int main(int argc,char **argv)
     if(!s || !obs_source_get_width(s)) {obs_source_release(s);obs_shutdown();return 6;}
     obs_source_inc_showing(s);
     settle();
+    if(getenv("NEXUS_TICKER_SIGNATURE_QA")){signature_checks();obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}
+    if(getenv("NEXUS_TICKER_LABEL_QA")){news_label_checks(s);obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}
     if(getenv("NEXUS_TICKER_HYPE_QA")){hype_checks();obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}
     if(getenv("NEXUS_TICKER_CATALOG")){
         catalog(s);obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();
@@ -1073,7 +1112,7 @@ int main(int argc,char **argv)
     feed.latest[2].anonymous=1;feed.latest[2].amount=250;feed.latest[3].anonymous=1;feed.latest[3].amount=5;feed.latest[4].amount=42;
     emit_feed(&feed);
     const char *feed_keys[]={"twitch_follow","twitch_sub","twitch_cheer","twitch_gift","raid_enabled","twitch_daily_subs","twitch_daily_bits"};
-    const char *expected_feed[]={"LAST FOLLOW — Seguidor ñ","LAST SUB — Seguidor ñ","LAST CHEER — Anonymous — 250","LAST GIFTED — Anonymous — 5","LAST RAID — Seguidor ñ — 42","DAILY SUBS (recorded) — 6","DAILY BITS (recorded) — 250"};
+    const char *expected_feed[]={"LAST FOLLOW — Seguidor ñ","LAST SUB — Seguidor ñ","LAST CHEER — Anonymous — 250","LAST GIFTED — Anonymous — 5","LAST RAID — Seguidor ñ — 42","DAILY SUBS — 6","DAILY BITS — 250"};
     obs_data_set_int(settings,"motion",0);obs_data_set_bool(settings,"raid_rotate",false);
     for(int i=0;i<7;i++){
         for(int j=0;j<7;j++)obs_data_set_bool(settings,feed_keys[j],i==j);
@@ -1193,7 +1232,7 @@ int main(int argc,char **argv)
     obs_data_release(restored);obs_data_release(disk);obs_source_release(third);
     obs_data_set_int(settings,"style",2);apply(s,settings);obs_property_modified(obs_properties_get(p,"style"),settings);
     check("light style exposes text controls and hides all map controls",!obs_property_visible(obs_properties_get(p,"map_enabled"))&&!obs_property_visible(obs_properties_get(p,"map_animated"))&&!obs_property_visible(obs_properties_get(p,"map_speed"))&&!obs_property_visible(obs_properties_get(p,"map_intensity"))&&obs_property_visible(obs_properties_get(p,"upper_label")));
-    check("light style selection preserves custom colors",obs_data_get_int(settings,"upper_bg")==0xff1b0c03);
+    check("light style selection applies its standard colors",obs_data_get_int(settings,"upper_bg")==0xfff4e5d2);
     obs_property_button_clicked(obs_properties_get(p,"apply_reference"),NULL);settle();
     check("reference layout preserves selected light design and source texts",obs_data_get_int(settings,"style")==2&&!strcmp(obs_data_get_string(settings,"header_text"),"NEXUS")&&!strcmp(obs_data_get_string(settings,"upper_text"),"Armin van Buuren — Blah Blah Blah"));
     check("light palette provides dark text on pale panels",obs_data_get_int(settings,"upper_bg")==0xfff4e5d2&&obs_data_get_int(settings,"text_color")==0xff281608&&obs_data_get_int(settings,"header_color")==0xffd64c05);
@@ -1239,6 +1278,8 @@ int main(int argc,char **argv)
     printf("RESULT checks=%d failures=%d\n",checks,failures);
     return failures?1:0;
 }
+
+
 
 
 

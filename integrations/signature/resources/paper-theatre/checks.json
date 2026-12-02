@@ -1,0 +1,56 @@
+{
+  "id": "paper-theatre",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 11750,
+    "soft_alpha_pixels": 17025,
+    "opaque_pixels": 163225
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 133,
+    "soft_alpha_pixels": 10171,
+    "opaque_pixels": 24640
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      144,
+      20,
+      253,
+      52
+    ],
+    "subtitle": [
+      155,
+      55,
+      241,
+      75
+    ],
+    "upper": [
+      322,
+      16,
+      1832,
+      48
+    ],
+    "news": [
+      322,
+      52,
+      1824,
+      84
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

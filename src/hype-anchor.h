@@ -8,7 +8,7 @@
 struct hype_anchor_item {obs_sceneitem_t *item;struct vec2 point,pos;};
 struct hype_anchor_request {struct ticker *ticker;obs_source_t *source;struct hype_anchor_item *items;size_t count;float old_y;};
 static float ticker_top_inset(const struct ticker *t)
-{return t->style==STYLE_BASIC?0:t->style==STYLE_NEWS?5:compact_style(t->style)?1:reference_top_inset(t->style,(float)t->width,(float)t->upper_height);}
+{return signature_style(t->style)?signature_layouts[t->style-STYLE_SIGNATURE_FIRST].attach*(t->upper_height+t->lower_height)/100.f:t->style==STYLE_BASIC?0:t->style==STYLE_NEWS?5:compact_style(t->style)?1:reference_top_inset(t->style,(float)t->width,(float)t->upper_height);}
 static float ticker_baseline(const struct ticker *t)
 {return t->hype_enabled?(float)t->hype_height:ticker_top_inset(t);}
 static bool collect_anchor_item(obs_scene_t *scene,obs_sceneitem_t *item,void *data)

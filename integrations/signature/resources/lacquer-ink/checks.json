@@ -1,0 +1,56 @@
+{
+  "id": "lacquer-ink",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 30063,
+    "soft_alpha_pixels": 16510,
+    "opaque_pixels": 145427
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 2485,
+    "soft_alpha_pixels": 6800,
+    "opaque_pixels": 25659
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      160,
+      11,
+      310,
+      49
+    ],
+    "subtitle": [
+      184,
+      53,
+      260,
+      79
+    ],
+    "upper": [
+      372,
+      11,
+      1833,
+      47
+    ],
+    "news": [
+      372,
+      50,
+      1833,
+      84
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

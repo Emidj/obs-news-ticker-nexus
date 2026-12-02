@@ -1,0 +1,168 @@
+{
+  "schema": "nexus.signature.graphic-resource.v1",
+  "id": "lacquer-ink",
+  "name": "Lacquer Ink",
+  "planned_style_id": 27,
+  "resource_status": "assembled_for_integration",
+  "native_render_validated": false,
+  "base_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "alpha": "straight",
+  "color_space": "sRGB",
+  "reference_transform": {
+    "uniform_scale": 1.1111111111111112,
+    "scaled_source_size": [
+      1274,
+      100
+    ],
+    "source_cuts_scaled": [
+      459,
+      892
+    ],
+    "inserted_widths": [
+      323,
+      323
+    ],
+    "horizontal_stretch": false
+  },
+  "text_safe_rects": {
+    "header": [
+      160,
+      11,
+      310,
+      49
+    ],
+    "subtitle": [
+      184,
+      53,
+      260,
+      79
+    ],
+    "upper": [
+      372,
+      11,
+      1833,
+      47
+    ],
+    "news": [
+      372,
+      50,
+      1833,
+      84
+    ]
+  },
+  "default_text_colors": {
+    "header": "#fff8e4",
+    "subtitle": "#ffffff",
+    "upper": "#ffffff",
+    "news": "#ffffff"
+  },
+  "default_background_colors": {
+    "header": "#050505",
+    "news": "#020202",
+    "subtitle": "#cc1202",
+    "upper": "#020202"
+  },
+  "music_plate_translation": [
+    0,
+    0
+  ],
+  "text_rotation_degrees_ccw": {},
+  "plate_centroid_anchors": {},
+  "vertical_alignment": {
+    "method": "visible_ink_bounds_centered_on_physical_face",
+    "upper_shared_center_y": 29.0,
+    "news_center_y": 67.0,
+    "horizontal_alignment_changed": false,
+    "horizontal_change_scope": []
+  },
+  "text_baked_into_artwork": false,
+  "hue": {
+    "degrees": [
+      0,
+      360
+    ],
+    "neutral_values": [
+      0,
+      360
+    ],
+    "main_mask": "mask-accents.png",
+    "hype_mask": "mask-hype-accents.png",
+    "preserve_luminance": true
+  },
+  "hype": {
+    "width_policy": "existing_hype_width_setting; 0 = 0.65 * source_width",
+    "safe_rect": [
+      37,
+      4,
+      1213,
+      20
+    ],
+    "field_rects": {
+      "badge": [
+        40,
+        4,
+        328,
+        20
+      ],
+      "message": [
+        334,
+        4,
+        752,
+        20
+      ],
+      "level": [
+        758,
+        4,
+        952,
+        20
+      ],
+      "percent": [
+        958,
+        4,
+        1089,
+        20
+      ],
+      "remaining": [
+        1095,
+        4,
+        1210,
+        20
+      ]
+    },
+    "attach_y": 10,
+    "base_anchor": "unchanged",
+    "relative_top": -18,
+    "draw_order": [
+      "main",
+      "native_main_text",
+      "hype",
+      "native_hype_text"
+    ],
+    "overlap_policy": "hype_front_masks_only_overlap; no vertical gap"
+  },
+  "alpha_reconstruction": {
+    "main": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 30063,
+      "soft_alpha_pixels": 16510,
+      "opaque_pixels": 145427
+    },
+    "hype": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 2485,
+      "soft_alpha_pixels": 6800,
+      "opaque_pixels": 25659
+    }
+  },
+  "reference_source_sha256": "9fb7db3ff006ebef9e2b485231445fc8a31c490920895bec7b64178ef06b04d6",
+  "restoration_note": "Original ornament retained outside restoration faces. Hidden text surfaces, exterior alpha and hidden gear sectors are reconstructed from flattened reference sheets."
+}

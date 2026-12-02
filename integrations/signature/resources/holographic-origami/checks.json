@@ -1,0 +1,62 @@
+{
+  "id": "holographic-origami",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 33903,
+    "soft_alpha_pixels": 16997,
+    "opaque_pixels": 141100
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 4588,
+    "soft_alpha_pixels": 10077,
+    "opaque_pixels": 20279
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      124,
+      12,
+      256,
+      53
+    ],
+    "subtitle": [
+      139,
+      56,
+      249,
+      88
+    ],
+    "upper": [
+      521,
+      23,
+      1841,
+      53
+    ],
+    "news": [
+      399,
+      56,
+      1834,
+      88
+    ],
+    "music_label": [
+      360,
+      26,
+      488,
+      50
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

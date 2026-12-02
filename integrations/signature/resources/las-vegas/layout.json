@@ -1,0 +1,186 @@
+{
+  "schema": "nexus.signature.graphic-resource.v1",
+  "id": "las-vegas",
+  "name": "Las Vegas",
+  "planned_style_id": 18,
+  "resource_status": "assembled_for_integration",
+  "native_render_validated": false,
+  "base_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "alpha": "straight",
+  "color_space": "sRGB",
+  "reference_transform": {
+    "uniform_scale": 0.9345794392523364,
+    "scaled_source_size": [
+      994,
+      100
+    ],
+    "source_cuts_scaled": [
+      505,
+      696
+    ],
+    "inserted_widths": [
+      463,
+      463
+    ],
+    "horizontal_stretch": false
+  },
+  "text_safe_rects": {
+    "header": [
+      92,
+      21,
+      210,
+      53
+    ],
+    "subtitle": [
+      113,
+      57,
+      189,
+      74
+    ],
+    "upper": [
+      479,
+      13,
+      1855,
+      46
+    ],
+    "news": [
+      313,
+      51,
+      1849,
+      76
+    ],
+    "music_label": [
+      341,
+      13,
+      454,
+      45
+    ]
+  },
+  "default_text_colors": {
+    "header": "#fff7d9",
+    "subtitle": "#fff7d9",
+    "upper": "#fff7e8",
+    "news": "#24170e"
+  },
+  "default_background_colors": {
+    "header": "#490008",
+    "music": "#8c020c",
+    "news": "#fbecc7",
+    "upper": "#09090c"
+  },
+  "music_plate_translation": [
+    0,
+    0
+  ],
+  "text_rotation_degrees_ccw": {},
+  "plate_centroid_anchors": {
+    "header": [
+      151.15935157725607,
+      45.39989573273394
+    ],
+    "subtitle": [
+      151.15935157725607,
+      45.39989573273394
+    ]
+  },
+  "vertical_alignment": {
+    "method": "visible_ink_bounds_centered_on_physical_face",
+    "upper_shared_center_y": 29.0,
+    "news_center_y": 63.5,
+    "horizontal_alignment_changed": true,
+    "horizontal_change_scope": [
+      "header",
+      "subtitle"
+    ]
+  },
+  "text_baked_into_artwork": false,
+  "hue": {
+    "degrees": [
+      0,
+      360
+    ],
+    "neutral_values": [
+      0,
+      360
+    ],
+    "main_mask": "mask-accents.png",
+    "hype_mask": "mask-hype-accents.png",
+    "preserve_luminance": true
+  },
+  "hype": {
+    "width_policy": "existing_hype_width_setting; 0 = 0.65 * source_width",
+    "safe_rect": [
+      35,
+      7,
+      1213,
+      21
+    ],
+    "field_rects": {
+      "badge": [
+        38,
+        7,
+        328,
+        21
+      ],
+      "message": [
+        334,
+        7,
+        752,
+        21
+      ],
+      "level": [
+        758,
+        7,
+        952,
+        21
+      ],
+      "percent": [
+        958,
+        7,
+        1089,
+        21
+      ],
+      "remaining": [
+        1095,
+        7,
+        1210,
+        21
+      ]
+    },
+    "attach_y": 12,
+    "base_anchor": "unchanged",
+    "relative_top": -16,
+    "draw_order": [
+      "main",
+      "native_main_text",
+      "hype",
+      "native_hype_text"
+    ],
+    "overlap_policy": "hype_front_masks_only_overlap; no vertical gap"
+  },
+  "alpha_reconstruction": {
+    "main": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 34838,
+      "soft_alpha_pixels": 18624,
+      "opaque_pixels": 138538
+    },
+    "hype": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 156,
+      "soft_alpha_pixels": 8567,
+      "opaque_pixels": 26221
+    }
+  },
+  "reference_source_sha256": "9b2ff50c69902c18165fcccea770433faaaa41a69c739b449b96666632b8402b",
+  "restoration_note": "Original ornament retained outside restoration faces. Hidden text surfaces, exterior alpha and hidden gear sectors are reconstructed from flattened reference sheets."
+}

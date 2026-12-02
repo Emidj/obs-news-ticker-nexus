@@ -1,0 +1,103 @@
+{
+  "kind": "slow_gear_rotation",
+  "enabled_default": true,
+  "speed_default": 1,
+  "intensity_default": 0.15,
+  "disabled_draw": "main.png",
+  "affects_text": false,
+  "moves_layout": false,
+  "stationary": "animation-stationary.png",
+  "foreground": {
+    "file": "animation-steel-foreground.png",
+    "origin": [
+      29,
+      11
+    ],
+    "size": [
+      1862,
+      83
+    ]
+  },
+  "layers": [
+    {
+      "file": "animation-gear-1.png",
+      "origin": [
+        32,
+        19
+      ],
+      "pivot": [
+        22.5,
+        22.5
+      ],
+      "degrees_per_second": 3.0,
+      "reconstructed_occluded_sectors": true
+    },
+    {
+      "file": "animation-gear-2.png",
+      "origin": [
+        58,
+        38
+      ],
+      "pivot": [
+        16.5,
+        16.5
+      ],
+      "degrees_per_second": -3.3,
+      "reconstructed_occluded_sectors": true
+    },
+    {
+      "file": "animation-gear-3.png",
+      "origin": [
+        78,
+        68
+      ],
+      "pivot": [
+        12.5,
+        12.5
+      ],
+      "degrees_per_second": 3.6,
+      "reconstructed_occluded_sectors": true
+    },
+    {
+      "file": "animation-gear-4.png",
+      "origin": [
+        1851,
+        11
+      ],
+      "pivot": [
+        15.5,
+        15.5
+      ],
+      "degrees_per_second": -3.9,
+      "reconstructed_occluded_sectors": true
+    },
+    {
+      "file": "animation-gear-5.png",
+      "origin": [
+        1850,
+        38
+      ],
+      "pivot": [
+        18.5,
+        18.5
+      ],
+      "degrees_per_second": 4.2,
+      "reconstructed_occluded_sectors": true
+    },
+    {
+      "file": "animation-gear-6.png",
+      "origin": [
+        1855,
+        65
+      ],
+      "pivot": [
+        12.5,
+        12.5
+      ],
+      "degrees_per_second": -4.5,
+      "reconstructed_occluded_sectors": true
+    }
+  ],
+  "enabled_phase_zero": "layered_reconstructed_gears",
+  "note": "Only brass wheels rotate; original steel is an independent foreground occluder."
+}

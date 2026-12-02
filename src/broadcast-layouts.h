@@ -221,9 +221,10 @@ static void compact_stream_copy(struct ticker *t,float x,float band)
             if(gs_texrender_begin(t->compact_capture[i],(uint32_t)w,(uint32_t)h)){
                 struct vec4 clear;vec4_zero(&clear);gs_clear(GS_CLEAR_COLOR,&clear,0,0);gs_ortho(0,w,0,h,-100,100);
                 gs_blend_state_push();gs_blend_function(GS_BLEND_ONE,GS_BLEND_ZERO);obs_source_video_render(s);gs_blend_state_pop();gs_texrender_end(t->compact_capture[i]);t->compact_captured[i]=true;
+                prepare_news_ranges(t,s,i+1);
             }
         }
-        if(t->compact_captured[i])composite_text(gs_texrender_get_texture(t->compact_capture[i]),x,(band-h*scale)/2,(uint32_t)(w*scale*reference_body_width(t->style)),(uint32_t)(h*scale));
+        if(t->compact_captured[i])composite_news(t,gs_texrender_get_texture(t->compact_capture[i]),i+1,x,(band-h*scale)/2,(uint32_t)(w*scale*reference_body_width(t->style)),(uint32_t)(h*scale));
         x+=w*scale*reference_body_width(t->style)+10;
         if(i<t->compact_count-1){
             if(t->style==STYLE_NEWS)filled_circle(x,band*.5f,3,(t->lower_color&0xff000000)|(t->header_bg&0xffffff));

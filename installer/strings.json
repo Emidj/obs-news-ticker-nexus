@@ -104,12 +104,12 @@
     "Sélectionnez le dossier OBS contenant bin/64bit/obs64.exe.",
     "OBS-Ordner mit bin/64bit/obs64.exe auswählen."
   ],
-  "Se necesita OBS 32.x de Windows x64.": [
-    "Se necesita OBS 32.x de Windows x64.",
-    "OBS 32.x for Windows x64 is required.",
-    "È richiesto OBS 32.x per Windows x64.",
-    "OBS 32.x pour Windows x64 est requis.",
-    "OBS 32.x für Windows x64 erforderlich."
+  "Se necesita OBS 32.x o 33.x de Windows x64.": [
+    "Se necesita OBS 32.x o 33.x de Windows x64.",
+    "OBS 32.x or 33.x for Windows x64 is required.",
+    "È richiesto OBS 32.x o 33.x per Windows x64.",
+    "OBS 32.x ou 33.x pour Windows x64 est requis.",
+    "OBS 32.x oder 33.x für Windows x64 erforderlich."
   ],
   "Ejecutable OBS inválido.": [
     "Ejecutable OBS inválido.",
@@ -188,12 +188,12 @@
     "Le dossier de test doit être nouveau.",
     "Der Testordner muss neu sein."
   ],
-  "OBS 32.x · Windows x64 · Twitch Core Shared 1.3.1 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.": [
-    "OBS 32.x · Windows x64 · Twitch Core Shared 1.3.1 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.",
-    "OBS 32.x · Windows x64 · Twitch Core Shared 1.3.1 included\nClose OBS. Your scenes, credentials and history will be preserved.",
-    "OBS 32.x · Windows x64 · Twitch Core Shared 1.3.1 incluso\nChiudi OBS. Scene, credenziali e cronologia saranno conservate.",
-    "OBS 32.x · Windows x64 · Twitch Core Shared 1.3.1 inclus\nFermez OBS. Vos scènes, identifiants et historique seront conservés.",
-    "OBS 32.x · Windows x64 · Twitch Core Shared 1.3.1 enthalten\nOBS schließen. Szenen, Zugangsdaten und Verlauf bleiben erhalten."
+  "OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.": [
+    "OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.",
+    "OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 included\nClose OBS. Your scenes, credentials and history will be preserved.",
+    "OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 incluso\nChiudi OBS. Scene, credenziali e cronologia saranno conservate.",
+    "OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 inclus\nFermez OBS. Vos scènes, identifiants et historique seront conservés.",
+    "OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 enthalten\nOBS schließen. Szenen, Zugangsdaten und Verlauf bleiben erhalten."
   ],
   "Carpeta…": [
     "Carpeta…",
@@ -244,12 +244,12 @@
     "Le plugin a été remplacé. Il est conservé.",
     "Das Plugin wurde ersetzt. Es bleibt erhalten."
   ],
-  "17 estilos · Música · Twitch · World Weather\nBreaking News de Hype Train con ancho y altura ajustables.\nNow Playing automático requiere Playing NEXUS instalado.": [
-    "17 estilos · Música · Twitch · World Weather\nBreaking News de Hype Train con ancho y altura ajustables.\nNow Playing automático requiere Playing NEXUS instalado.",
-    "17 styles · Music · Twitch · World Weather\nHype Train breaking news with adjustable width and height.\nAutomatic Now Playing requires Playing NEXUS.",
-    "17 stili · Musica · Twitch · World Weather\nBreaking News Hype Train con larghezza e altezza regolabili.\nNow Playing automatico richiede Playing NEXUS.",
-    "17 styles · Musique · Twitch · World Weather\nBreaking News Hype Train : largeur et hauteur réglables.\nNow Playing automatique nécessite Playing NEXUS.",
-    "17 Stile · Musik · Twitch · World Weather\nHype-Train-Breaking-News mit einstellbarer Breite und Höhe.\nAutomatisches Now Playing erfordert Playing NEXUS."
+  "28 estilos · 11 Signature · Música · Twitch · World Weather\nBreaking News de Hype Train con ancho y altura ajustables.\nNow Playing automático requiere Playing NEXUS instalado.": [
+    "28 estilos · 11 Signature · Música · Twitch · World Weather\nBreaking News de Hype Train con ancho y altura ajustables.\nNow Playing automático requiere Playing NEXUS instalado.",
+    "28 styles · 11 Signature · Music · Twitch · World Weather\nHype Train breaking news with adjustable width and height.\nAutomatic Now Playing requires Playing NEXUS.",
+    "28 stili · 11 Signature · Musica · Twitch · World Weather\nBreaking News Hype Train con larghezza e altezza regolabili.\nNow Playing automatico richiede Playing NEXUS.",
+    "28 styles · 11 Signature · Musique · Twitch · World Weather\nBreaking News Hype Train : largeur et hauteur réglables.\nNow Playing automatique nécessite Playing NEXUS.",
+    "28 Stile · 11 Signature · Musik · Twitch · World Weather\nHype-Train-Breaking-News mit einstellbarer Breite und Höhe.\nAutomatisches Now Playing erfordert Playing NEXUS."
   ],
   "Carpeta de OBS Studio": [
     "Carpeta de OBS Studio",

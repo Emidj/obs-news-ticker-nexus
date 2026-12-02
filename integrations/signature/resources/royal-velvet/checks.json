@@ -1,0 +1,62 @@
+{
+  "id": "royal-velvet",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 47980,
+    "soft_alpha_pixels": 30366,
+    "opaque_pixels": 113654
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 8162,
+    "soft_alpha_pixels": 10092,
+    "opaque_pixels": 16690
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      57,
+      26,
+      175,
+      49
+    ],
+    "subtitle": [
+      68,
+      51,
+      153,
+      77
+    ],
+    "upper": [
+      393,
+      24,
+      1860,
+      51
+    ],
+    "news": [
+      270,
+      53,
+      1857,
+      76
+    ],
+    "music_label": [
+      284,
+      28,
+      373,
+      45
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

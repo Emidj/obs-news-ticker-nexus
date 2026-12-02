@@ -27,7 +27,9 @@ MODULE_EXPORT const char *obs_module_description(void) { return "Native news tic
 
 enum { HEADER, UPPER, LOWER, SUBTITLE, UPPER_LABEL, LOWER_LABEL, CLOCK, WEATHER, MUSIC, HYPE_BADGE, HYPE_MESSAGE, HYPE_LEVEL, HYPE_PERCENT, HYPE_TIME, TEXT_COUNT };
 #include "ticker-style.h"
+#include "signature-layouts.h"
 #include "reference-profiles.h"
+static void signature_release_all(void);
 enum { MOTION_STATIC, MOTION_SCROLL, MOTION_BLOCKS, MOTION_ALTERNATE };
 static bool style_has_map(int style);
 struct ticker;
@@ -59,6 +61,11 @@ struct ticker {
     int event_kind[7];
     char event_text[7][512];
     obs_source_t *compact_items[12];
+    bool news_label_custom;
+    uint32_t news_label_color;
+    float news_ranges[13][24];
+    obs_source_t *news_measure[13][24];
+    unsigned news_generation,news_measure_generation[13];
     gs_texrender_t *compact_capture[12];
     bool compact_captured[12];
     uint8_t compact_refresh[12];
@@ -67,6 +74,9 @@ struct ticker {
     gs_texture_t *reference_map,*design_atlas,*compact_atlas;
     bool shared_graphics;
     bool reference_caption;
+    bool signature_animated;
+    uint32_t signature_hue,signature_speed,signature_intensity,signature_subtitle_bg,signature_music_bg;
+    double signature_time;
     bool map_enabled,map_animated;
     uint32_t map_speed,map_intensity;
     double map_time;
@@ -115,6 +125,7 @@ struct ticker {
     gs_texrender_t *text_capture[TEXT_COUNT];
     bool text_captured[TEXT_COUNT];
     float caption_top[TEXT_COUNT],caption_height[TEXT_COUNT];
+    float caption_left[TEXT_COUNT],caption_width[TEXT_COUNT];
     uint8_t refresh[TEXT_COUNT];
     uint32_t width, upper_height, lower_height, header_bg, upper_bg, lower_bg;
     uint32_t upper_color,lower_color;
@@ -295,7 +306,7 @@ static void read_raid(struct ticker *t)
         }else if(i==4&&!feed.size&&snapshot.status==TWITCH_READY&&snapshot.last_raid[0])
             snprintf(out,512,"%s%s",prefix[4],snapshot.last_raid);
         else if(i>=5&&feed.size)
-            snprintf(out,512,"%s%llu",(i==5?"DAILY SUBS (recorded) — ":"DAILY BITS (recorded) — "),(unsigned long long)(i==5?feed.daily_subs:feed.daily_bits));
+            snprintf(out,512,"%s%llu",(i==5?"DAILY SUBS — ":"DAILY BITS — "),(unsigned long long)(i==5?feed.daily_subs:feed.daily_bits));
         if(out[0]){
             if(compact_style(t->style)&&i<5&&feed.size&&feed.latest[i].present){
                 const NexusTickerEvent *e=&feed.latest[i];const char *actor=e->anonymous?"Anonymous":e->actor;
@@ -357,6 +368,10 @@ static void defaults(obs_data_t *s)
     obs_data_set_default_int(s,"upper_height",50);
     obs_data_set_default_int(s,"lower_height",50);
     obs_data_set_default_int(s,"style",STYLE_BASIC);
+    obs_data_set_default_int(s,"signature_hue",0);
+    obs_data_set_default_bool(s,"signature_animated",true);
+    obs_data_set_default_int(s,"signature_speed",100);
+    obs_data_set_default_int(s,"signature_intensity",100);
     obs_data_set_default_int(s,"motion",MOTION_STATIC);
     obs_data_set_default_int(s,"scroll_speed",90);
     obs_data_set_default_int(s,"scroll_gap",80);
@@ -410,6 +425,8 @@ static void defaults(obs_data_t *s)
     obs_data_set_default_int(s,"header_color",0xffffffff);
     obs_data_set_default_int(s,"text_color",0xffffffff);
     obs_data_set_default_int(s,"lower_text_color",obs_data_get_int(s,"text_color"));
+    obs_data_set_default_bool(s,"news_label_custom",false);
+    obs_data_set_default_int(s,"news_label_color",0xff00d7ff);
     obs_data_set_default_int(s,"header_bg",0xff2424b8);
     obs_data_set_default_int(s,"upper_bg",0xf021140b);
     obs_data_set_default_int(s,"lower_bg",0xf0332012);
@@ -428,6 +445,10 @@ static void defaults(obs_data_t *s)
 static void hype_palette(struct ticker *t,obs_data_t *settings)
 {
  t->hype_fg=0xffffffff;t->hype_bg=0xff180770;t->hype_accent=0xff1515db;
+ if(signature_style(t->style)){
+  int index=t->style-STYLE_SIGNATURE_FIRST;
+  t->hype_fg=index==5||index==7||index==9?signature_layouts[index].fg[2]:0xffffffff;
+ }
  switch(t->style){
  case STYLE_BASIC:t->hype_bg=0xff201710;break;
  case STYLE_WORLD:case STYLE_BUSINESS:case STYLE_MAP:t->hype_bg=0xff48220a;t->hype_accent=0xffef7500;break;
@@ -473,12 +494,24 @@ static void update(void *data, obs_data_t *s)
     struct ticker *t=data;
     struct hype_anchor_request *anchor=begin_hype_anchor(t,s);
     long long selected_style=obs_data_get_int(s,"style");
-    int next_style=selected_style>=STYLE_BASIC&&selected_style<=STYLE_DARK?(int)selected_style:STYLE_BASIC;
-    obs_data_set_int(s,"style_group",compact_style(next_style)?1:0);
+    int next_style=selected_style>=STYLE_BASIC&&selected_style<=STYLE_SIGNATURE_LAST?(int)selected_style:STYLE_BASIC;
+    obs_data_set_int(s,"style_group",signature_style(next_style)?2:compact_style(next_style)?1:0);
+    if(signature_style(next_style)){
+        const struct signature_layout *d=&signature_layouts[next_style-STYLE_SIGNATURE_FIRST];
+        const char *bg[]={"header_bg","upper_bg","lower_bg","signature_subtitle_bg","signature_music_bg"};
+        const char *fg[]={"header_color","text_color","lower_text_color","signature_subtitle_color","signature_label_color"};
+        for(int i=0;i<5;i++){obs_data_set_default_int(s,bg[i],d->bg[i]);obs_data_set_default_int(s,fg[i],d->fg[i]);}
+    }
     const char *keys[]={"header_text","upper_text","lower_text","header_subtitle","upper_label","lower_label","clock_text","weather_text","music_icon","hype_badge","hype_message","hype_level","hype_percent","hype_time"};
     migrate_heights(s);
     AcquireSRWLockExclusive(&t->lock);
     t->style=next_style;
+    t->signature_hue=bounded(obs_data_get_int(s,"signature_hue"),0,360);
+    t->signature_animated=obs_data_get_bool(s,"signature_animated");
+    t->signature_speed=bounded(obs_data_get_int(s,"signature_speed"),10,300);
+    t->signature_intensity=bounded(obs_data_get_int(s,"signature_intensity"),0,200);
+    t->signature_subtitle_bg=(uint32_t)obs_data_get_int(s,"signature_subtitle_bg");
+    t->signature_music_bg=(uint32_t)obs_data_get_int(s,"signature_music_bg");
     bool automatic=obs_data_get_int(s,"weather_mode")==1&&t->style!=STYLE_BASIC;
     migrate_weather_locations(s);
     char *queries[WEATHER_CITIES];obs_data_array_t *locations=obs_data_get_array(s,"weather_locations");
@@ -583,6 +616,9 @@ static void update(void *data, obs_data_t *s)
     t->lower_bg=(uint32_t)obs_data_get_int(s,"lower_bg");
     t->upper_color=(uint32_t)obs_data_get_int(s,"text_color");
     t->lower_color=(uint32_t)obs_data_get_int(s,"lower_text_color");
+    t->news_label_custom=obs_data_get_bool(s,"news_label_custom");
+    t->news_label_color=(uint32_t)obs_data_get_int(s,"news_label_color");
+    t->news_generation++;
     t->reference_caption=false;
     if(t->style>=STYLE_PRIME&&t->style<=STYLE_DARK){
         obs_data_t *caption_font=obs_data_get_obj(s,"font");
@@ -608,12 +644,12 @@ static void update(void *data, obs_data_t *s)
         const char *face=obs_data_get_string(input_font,"face");
         obs_data_set_string(font,"face",i==MUSIC?"Segoe UI Symbol":*face?face:"Arial");
         long long font_size=input_font?obs_data_get_int(input_font,"size"):26;
-        if(t->style!=STYLE_BASIC&&i==HEADER)font_size=(long long)(font_size*reference_profiles[t->style].header_scale);
+        if(t->style!=STYLE_BASIC&&i==HEADER)font_size=(long long)(font_size*(signature_style(t->style)?1.f:reference_profiles[t->style].header_scale));
         if(t->style!=STYLE_BASIC&&i==MUSIC)font_size=(long long)(font_size*1.3);
-        if(t->style!=STYLE_BASIC&&!compact_style(t->style)&&i==LOWER)font_size=(long long)roundf(font_size*(t->style==STYLE_NEWS?.90f:.82f));
+        if(t->style!=STYLE_BASIC&&!compact_style(t->style)&&!signature_style(t->style)&&i==LOWER)font_size=(long long)roundf(font_size*(t->style==STYLE_NEWS?.90f:.82f));
         if(t->style!=STYLE_BASIC&&t->style!=STYLE_NEWS&&i==UPPER_LABEL)font_size=(long long)roundf(font_size*.90f);
         if(t->style!=STYLE_BASIC&&(i==SUBTITLE||i==LOWER_LABEL))font_size=(long long)(font_size*1.1);
-        if(i>=HYPE_BADGE)font_size=(long long)(t->hype_height*.72f);
+        if(i>=HYPE_BADGE)font_size=(long long)(signature_style(t->style)?font_size*.72f:t->hype_height*.72f);
         obs_data_set_int(font,"size",bounded(font_size,8,200));
         bool header_bold=t->style!=STYLE_WORLD&&t->style!=STYLE_BUSINESS&&t->style!=STYLE_CLEAN&&t->style!=STYLE_MAP;
         bool bold=i>=HYPE_BADGE||(t->style!=STYLE_BASIC&&((i==HEADER&&header_bold)||i==UPPER_LABEL||i==LOWER_LABEL||(i==CLOCK&&!compact_style(t->style))||((t->style==STYLE_NEWS||t->style==STYLE_BREAKING||t->style==STYLE_BUSINESS||t->style==STYLE_LIGHT)&&(i==LOWER||i==SUBTITLE))));
@@ -628,10 +664,12 @@ static void update(void *data, obs_data_t *s)
         if(i==LOWER || i==SUBTITLE) color_key="lower_text_color";
         if(t->style==STYLE_LIGHT&&i==UPPER_LABEL)color_key="text_color";
         uint32_t color=(uint32_t)obs_data_get_int(s,color_key);
+        if(signature_style(t->style)&&i==SUBTITLE)color=(uint32_t)obs_data_get_int(s,"signature_subtitle_color");
+        if(signature_style(t->style)&&i==UPPER_LABEL)color=(uint32_t)obs_data_get_int(s,"signature_label_color");
         if(i==LOWER_LABEL&&t->style==STYLE_SPORTS)color=(uint32_t)obs_data_get_int(s,"upper_bg");
         if(i>=HYPE_BADGE)color=t->hype_fg;
         obs_data_set_int(text,"color",color & 0xffffff);
-        obs_data_set_int(text,"opacity",(color>>24)*100/255);
+        obs_data_set_int(text,"opacity",i==LOWER&&t->news_label_custom?100:(color>>24)*100/255);
         bool caption_edge=compact_style(t->style)&&t->style!=STYLE_ULTRA&&i==HEADER&&(color>>24)==255;
         obs_data_set_bool(text,"outline",caption_edge);
         if(caption_edge){obs_data_set_int(text,"outline_size",1);obs_data_set_int(text,"outline_color",color&0xffffff);obs_data_set_int(text,"outline_opacity",100);}
@@ -687,6 +725,7 @@ static void destroy(void *data)
     struct ticker *t=data;
     for(int i=0;i<TEXT_COUNT;i++) obs_source_release(t->text[i]);
     for(int i=0;i<12;i++)obs_source_release(t->compact_items[i]);
+    for(int slot=0;slot<13;slot++)for(int i=0;i<24;i++)obs_source_release(t->news_measure[slot][i]);
     obs_enter_graphics();
     for(int row=0;row<2;row++) { gs_texrender_destroy(t->clip[row]); bfree(t->content[row]); }
     for(int i=0;i<TEXT_COUNT;i++) gs_texrender_destroy(t->text_capture[i]);
@@ -694,6 +733,7 @@ static void destroy(void *data)
     gs_texrender_destroy(t->hype_render);
     gs_effect_destroy(t->fade_effect);
     if(t->shared_graphics&&!--shared_graphics.users){
+        signature_release_all();
         gs_texture_destroy(shared_graphics.map);gs_texture_destroy(shared_graphics.design);gs_texture_destroy(shared_graphics.compact);
         shared_graphics.map=shared_graphics.design=shared_graphics.compact=NULL;
     }
@@ -780,6 +820,7 @@ static void composite_text(gs_texture_t *texture,float x,float y,uint32_t w,uint
     while(gs_effect_loop(fx,"Draw")) gs_draw_sprite(texture,0,w,h);
     gs_matrix_pop(); gs_blend_state_pop();
 }
+#include "news-label-colors.h"
 static void prepare_text(struct ticker *t,int index)
 {
     obs_source_t *s=t->text[index];
@@ -794,16 +835,20 @@ static void prepare_text(struct ticker *t,int index)
         gs_blend_state_push(); gs_blend_function(GS_BLEND_ONE,GS_BLEND_ZERO);
         obs_source_video_render(s);
         gs_blend_state_pop(); gs_texrender_end(t->text_capture[index]);
-        if(index==HEADER||index==SUBTITLE||index==UPPER_LABEL||index==LOWER_LABEL||index>=HYPE_BADGE){
+        if(index==LOWER)prepare_news_ranges(t,s,0);
+        if(signature_style(t->style)||index==HEADER||index==SUBTITLE||index==UPPER_LABEL||index==LOWER_LABEL||index>=HYPE_BADGE){
             t->caption_top[index]=0;t->caption_height[index]=h;
+            t->caption_left[index]=0;t->caption_width[index]=w;
             gs_stagesurf_t *stage=gs_stagesurface_create((uint32_t)w,(uint32_t)h,GS_RGBA);
             if(stage){
                 gs_stage_texture(stage,gs_texrender_get_texture(t->text_capture[index]));
                 uint8_t *pixels;uint32_t stride;
                 if(gs_stagesurface_map(stage,&pixels,&stride)){
-                    uint32_t first=(uint32_t)h,last=0;
-                    for(uint32_t row=0;row<(uint32_t)h;row++)for(uint32_t col=0;col<(uint32_t)w;col++)if(pixels[row*stride+col*4+3]>24){if(row<first)first=row;if(row>last)last=row;break;}
-                    if(first<=last){t->caption_top[index]=(float)first;t->caption_height[index]=(float)(last-first+1);}
+                    uint32_t first=(uint32_t)h,last=0,left=(uint32_t)w,right=0;
+                    for(uint32_t row=0;row<(uint32_t)h;row++)for(uint32_t col=0;col<(uint32_t)w;col++)if(pixels[row*stride+col*4+3]>24){
+                        if(row<first)first=row;if(row>last)last=row;if(col<left)left=col;if(col>right)right=col;
+                    }
+                    if(first<=last){t->caption_top[index]=(float)first;t->caption_height[index]=(float)(last-first+1);t->caption_left[index]=(float)left;t->caption_width[index]=(float)(right-left+1);}
                     gs_stagesurface_unmap(stage);
                 }
                 gs_stagesurface_destroy(stage);
@@ -812,7 +857,7 @@ static void prepare_text(struct ticker *t,int index)
         t->text_captured[index]=true;
     }
 }
-static void draw_text(struct ticker *t,int index,float x,float y,float available,float band)
+static void draw_text_aligned(struct ticker *t,int index,float x,float y,float available,float band,bool centered)
 {
     obs_source_t *s=t->text[index];
     float w=(float)obs_source_get_width(s),h=(float)obs_source_get_height(s);
@@ -821,11 +866,15 @@ static void draw_text(struct ticker *t,int index,float x,float y,float available
     float ink_top=0;
     if(t->caption_height[index]>0){ink_top=t->caption_top[index];h=t->caption_height[index];}
     float padding=index>=HYPE_BADGE?4:t->style!=STYLE_BASIC?(index==HEADER?4:index==SUBTITLE?4:index==MUSIC?4:index==UPPER_LABEL||index==LOWER_LABEL||index==LOWER?6:12):12;
+    if(signature_style(t->style))padding=2;
     float scale=fmaxf(0,band-fminf(padding,band*.25f))/h;
     if(scale>1) scale=1;
     float width_factor=index==HEADER?reference_header_width(t->style):(index==UPPER||index==LOWER)?reference_body_width(t->style):1;
-    if(index!=UPPER&&w*scale*width_factor>available) scale=available/(w*width_factor);
-    gs_matrix_push(); gs_matrix_translate3f(x,y+(band-h*scale)/2-ink_top*scale,0);
+    float measured=centered&&t->caption_width[index]>0?t->caption_width[index]:w;
+    bool fit_width=index!=UPPER&&!(signature_style(t->style)&&index==LOWER);
+    if(fit_width&&measured*scale*width_factor>available) scale=available/(measured*width_factor);
+    float dx=centered?(available-measured*scale*width_factor)/2-t->caption_left[index]*scale*width_factor:0;
+    gs_matrix_push(); gs_matrix_translate3f(x+dx,y+(band-h*scale)/2-ink_top*scale,0);
     gs_matrix_scale3f(scale*width_factor,scale,1);
     if(t->style==STYLE_NEWS&&(index==HEADER||index==SUBTITLE||index==UPPER_LABEL||index==LOWER_LABEL)){
         gs_effect_set_texture(gs_effect_get_param_by_name(t->fade_effect,"image"),gs_texrender_get_texture(t->text_capture[index]));
@@ -842,9 +891,12 @@ static void draw_text(struct ticker *t,int index,float x,float y,float available
         gs_effect_set_texture(gs_effect_get_param_by_name(t->fade_effect,"image"),gs_texrender_get_texture(t->text_capture[index]));
         gs_effect_set_float(gs_effect_get_param_by_name(t->fade_effect,"opacity"),t->weather_alpha);
         while(gs_effect_loop(t->fade_effect,"TextFade"))gs_draw_sprite(gs_texrender_get_texture(t->text_capture[index]),0,(uint32_t)w,obs_source_get_height(s));
-    }else composite_text(gs_texrender_get_texture(t->text_capture[index]),0,0,(uint32_t)w,obs_source_get_height(s));
+    }else if(index==LOWER)composite_news(t,gs_texrender_get_texture(t->text_capture[index]),0,0,0,(uint32_t)w,obs_source_get_height(s));
+    else composite_text(gs_texrender_get_texture(t->text_capture[index]),0,0,(uint32_t)w,obs_source_get_height(s));
     gs_matrix_pop();
 }
+static void draw_text(struct ticker *t,int index,float x,float y,float available,float band)
+{draw_text_aligned(t,index,x,y,available,band,false);}
 static float text_width(obs_source_t *s,float band)
 {
     float w=(float)obs_source_get_width(s),h=(float)obs_source_get_height(s);
@@ -855,6 +907,7 @@ static void tick(void *data,float seconds)
     struct ticker *t=data;
     if(!isfinite(seconds) || seconds<=0) return;
     AcquireSRWLockExclusive(&t->lock);
+    if(signature_style(t->style)&&t->signature_animated&&obs_source_showing(t->self))t->signature_time=fmod(t->signature_time+seconds*t->signature_speed/100.,1200.);
     if(style_has_map(t->style)&&t->map_enabled&&t->map_animated&&t->map_intensity&&obs_source_showing(t->self))t->map_time=fmod(t->map_time+seconds*t->map_speed/100.,80.);
     hype_tick(t,seconds);
     if(t->weather_wait)t->weather_wait--;
@@ -955,7 +1008,12 @@ static void draw_content(struct ticker *t,int row,float x,float y,float availabl
         if(!gs_texrender_begin(t->clip[0],(uint32_t)available,(uint32_t)band))return;
         struct vec4 clear;vec4_zero(&clear);gs_clear(GS_CLEAR_COLOR,&clear,0,0);
         gs_ortho(0,available,0,band,-100,100);
-        double overflow=fmax(0,text_width(t->text[UPPER],band)*reference_body_width(t->style)-available);
+        double moving_width=text_width(t->text[UPPER],band)*reference_body_width(t->style);
+        if(signature_style(t->style)){
+            prepare_text(t,UPPER);float ink=fmaxf(1,t->caption_height[UPPER]);
+            moving_width=obs_source_get_width(t->text[UPPER])*fminf(1,fmaxf(0,band-2)/ink);
+        }
+        double overflow=fmax(0,moving_width-available);
         float offset=t->now_ping_pong?(float)ping_pong_offset(t->now_time,overflow,t->now_speed,t->now_pause/1000.0):0;
         draw_text(t,UPPER,-offset,0,available,band);
         gs_texrender_end(t->clip[0]);
@@ -969,10 +1027,22 @@ static void draw_content(struct ticker *t,int row,float x,float y,float availabl
     if(row && t->motion==MOTION_ALTERNATE) {draw_alternate(t,x,y,available,band);return;}
     obs_source_t *s=t->text[row?LOWER:UPPER];
     if(t->motion==MOTION_BLOCKS) {draw_block(t,row,x,y,available,band);return;}
-    if(t->motion!=MOTION_SCROLL) { draw_text(t,row?LOWER:UPPER,x,y,available,band); return; }
+    if(t->motion!=MOTION_SCROLL) {
+        if(signature_style(t->style)&&row&&available>=1&&band>=1){
+            if(!t->clip[1])t->clip[1]=gs_texrender_create(GS_RGBA,GS_ZS_NONE);gs_texrender_reset(t->clip[1]);
+            if(!gs_texrender_begin(t->clip[1],(uint32_t)available,(uint32_t)band))return;
+            struct vec4 clear;vec4_zero(&clear);gs_clear(GS_CLEAR_COLOR,&clear,0,0);gs_ortho(0,available,0,band,-100,100);
+            draw_text(t,LOWER,0,0,available,band);gs_texrender_end(t->clip[1]);
+            composite_text(gs_texrender_get_texture(t->clip[1]),x,y,(uint32_t)available,(uint32_t)band);
+        }else draw_text(t,row?LOWER:UPPER,x,y,available,band);
+        return;
+    }
     if(available<1 || band<1) return;
     uint32_t w=(uint32_t)available,h=(uint32_t)band;
     double text_w=text_width(s,t->style!=STYLE_BASIC?band+6:band);
+    if(signature_style(t->style)){
+        prepare_text(t,LOWER);text_w=obs_source_get_width(s)*fminf(1,fmaxf(0,band-2)/fmaxf(1,t->caption_height[LOWER]));
+    }
     t->period[row]=fmax(text_w,(double)w)+t->scroll_gap;
     t->phase[row]=fmod(t->phase[row],t->period[row]);
     if(!t->clip[row]) t->clip[row]=gs_texrender_create(GS_RGBA,GS_ZS_NONE);
@@ -983,8 +1053,19 @@ static void draw_content(struct ticker *t,int row,float x,float y,float availabl
     gs_ortho(0,(float)w,0,(float)h,-100,100);
     /* Off-screen clipping stays correct when OBS scales/rotates the source.
      * Text is fitted vertically only, so long messages stay readable. */
-    moving_text(s,-(float)t->phase[row],band,t->style!=STYLE_BASIC?6:12);
-    moving_text(s,(float)(t->period[row]-t->phase[row]),band,t->style!=STYLE_BASIC?6:12);
+    if(signature_style(t->style)){
+        float full=(float)fmax(text_w,available);
+        draw_text(t,LOWER,-(float)t->phase[row],0,full,band);
+        draw_text(t,LOWER,(float)(t->period[row]-t->phase[row]),0,full,band);
+    }else if(row&&t->news_label_custom){
+        prepare_text(t,LOWER);float sh=(float)obs_source_get_height(s),scale=fminf(1,(band-(t->style!=STYLE_BASIC?6:12))/fmaxf(1,sh));
+        uint32_t sw=(uint32_t)(obs_source_get_width(s)*scale),height=(uint32_t)(sh*scale);
+        composite_news(t,gs_texrender_get_texture(t->text_capture[LOWER]),0,-(float)t->phase[row],(band-sh*scale)/2,sw,height);
+        composite_news(t,gs_texrender_get_texture(t->text_capture[LOWER]),0,(float)(t->period[row]-t->phase[row]),(band-sh*scale)/2,sw,height);
+    }else{
+        moving_text(s,-(float)t->phase[row],band,t->style!=STYLE_BASIC?6:12);
+        moving_text(s,(float)(t->period[row]-t->phase[row]),band,t->style!=STYLE_BASIC?6:12);
+    }
     gs_texrender_end(t->clip[row]);
     composite_text(gs_texrender_get_texture(t->clip[row]),x,y,w,h);
 }
@@ -1035,6 +1116,9 @@ static void draw_block(struct ticker *t,int row,float x,float y,float available,
     if(reveal<=0) return;
     int index=row?LOWER:UPPER;
     float card_width=text_width(t->text[index],band-6)*reference_body_width(t->style)+32;
+    if(signature_style(t->style)){
+        prepare_text(t,index);card_width=obs_source_get_width(t->text[index])*fminf(1,fmaxf(0,band-2)/fmaxf(1,t->caption_height[index]))+32;
+    }
     if(card_width>available) card_width=available;
     float offset=-card_width*(float)(1-reveal);
     if(!t->clip[row]) t->clip[row]=gs_texrender_create(GS_RGBA,GS_ZS_NONE);
@@ -1043,9 +1127,12 @@ static void draw_block(struct ticker *t,int row,float x,float y,float available,
     struct vec4 clear; vec4_zero(&clear); gs_clear(GS_CLEAR_COLOR,&clear,0,0);
     gs_ortho(0,available,0,band,-100,100);
     uint32_t color=row?t->lower_bg:t->upper_bg;
-    gradient(offset,3,card_width,band-6,shade(color,1.12f));
-    rectangle(offset,3,3,band-6,t->header_bg);
-    draw_text(t,index,offset+16,3,card_width-32,band-6);
+    if(signature_style(t->style))draw_text(t,index,offset+16,0,card_width-32,band);
+    else{
+        gradient(offset,3,card_width,band-6,shade(color,1.12f));
+        rectangle(offset,3,3,band-6,t->header_bg);
+        draw_text(t,index,offset+16,3,card_width-32,band-6);
+    }
     gs_texrender_end(t->clip[row]);
     /* Cards already contain premultiplied backgrounds and text. */
     gs_effect_t *fx=obs_get_base_effect(OBS_EFFECT_DEFAULT);
@@ -1140,6 +1227,7 @@ static float label_width(struct ticker *t,int index,float band)
 }
 static void centered_text(struct ticker *t,int index,float x,float y,float available,float band)
 {
+    if(signature_style(t->style)){draw_text_aligned(t,index,x,y,available,band,true);return;}
     float pad=fmaxf(0,(available-label_width(t,index,band))/2);
     draw_text(t,index,x+pad,y,available-pad,band);
 }
@@ -1247,12 +1335,18 @@ static void render_news(struct ticker *t)
     gs_matrix_pop();
 }
 #include "broadcast-layouts.h"
+#include "signature-render.h"
 #include "hype-render.h"
 static void render(void *data,gs_effect_t *effect)
 {
     UNUSED_PARAMETER(effect);
     struct ticker *t=data; AcquireSRWLockShared(&t->lock);
     gs_blend_state_push(); gs_blend_function(GS_BLEND_ONE,GS_BLEND_INVSRCALPHA);
+    if(signature_style(t->style)){
+        gs_matrix_push();gs_matrix_translate3f(0,t->hype_enabled?t->hype_height-ticker_top_inset(t):0,0);
+        render_signature(t);gs_matrix_pop();render_hype(t);
+        gs_blend_state_pop();ReleaseSRWLockShared(&t->lock);return;
+    }
     render_hype(t);
     gs_matrix_push();gs_matrix_translate3f(0,t->hype_enabled?t->hype_height-ticker_top_inset(t):0,0);
     if(t->style!=STYLE_BASIC) {
@@ -1326,7 +1420,14 @@ static bool style_changed(obs_properties_t *p,obs_property_t *property,obs_data_
     int style=(int)obs_data_get_int(s,"style");
     obs_property_set_visible(obs_properties_get(p,"section_map"),style_has_map(style));
     obs_property_set_visible(obs_properties_get(p,"section_weather"),news);
-    obs_property_set_visible(obs_properties_get(p,"header_subtitle"),style==STYLE_NEWS);
+    obs_property_set_visible(obs_properties_get(p,"header_subtitle"),style==STYLE_NEWS||signature_style(style));
+    const char *signature_keys[]={"signature_hue","signature_animated","signature_speed","signature_intensity","signature_subtitle_bg","signature_music_bg","signature_subtitle_color","signature_label_color"};
+    for(size_t i=0;i<sizeof(signature_keys)/sizeof(signature_keys[0]);i++)obs_property_set_visible(obs_properties_get(p,signature_keys[i]),signature_style(style));
+    if(signature_style(style)){
+        int index=style-STYLE_SIGNATURE_FIRST;
+        obs_property_set_visible(obs_properties_get(p,"signature_music_bg"),index<=4);
+        obs_property_set_visible(obs_properties_get(p,"signature_subtitle_bg"),index!=0&&index!=1&&index!=4);
+    }
     obs_property_set_visible(obs_properties_get(p,"upper_label"),news&&!compact_style(style));
     obs_property_set_visible(obs_properties_get(p,"lower_label"),style==STYLE_NEWS||style==STYLE_WORLD||style==STYLE_BREAKING||style==STYLE_BUSINESS||style==STYLE_SPORTS);
     return true;
@@ -1336,15 +1437,18 @@ static bool group_changed(obs_properties_t *p,obs_property_t *property,obs_data_
     while(obs_properties_get_parent(p))p=obs_properties_get_parent(p);
     UNUSED_PARAMETER(property);
     bool compact=obs_data_get_int(s,"style_group")==1;
+    bool signature=obs_data_get_int(s,"style_group")==2;
     obs_property_t *list=obs_properties_get(p,"style");obs_property_list_clear(list);
     const int normal[]={STYLE_BASIC,STYLE_NEWS,STYLE_WORLD,STYLE_BREAKING,STYLE_BUSINESS,STYLE_SPORTS,STYLE_CLEAN,STYLE_MAP,STYLE_RED,STYLE_LIGHT};
     const char *keys[]={"StyleBasic","StyleNews","StyleWorld","StyleBreaking","StyleBusiness","StyleSports","StyleClean","StyleMap","StyleRed","StyleLight"};
-    if(compact){
+    if(signature){
+        for(int id=STYLE_SIGNATURE_FIRST;id<=STYLE_SIGNATURE_LAST;id++)obs_property_list_add_int(list,signature_layouts[id-STYLE_SIGNATURE_FIRST].name,id);
+    }else if(compact){
         for(int id=STYLE_PRIME;id<=STYLE_DARK;id++)obs_property_list_add_int(list,obs_module_text(broadcast_layouts[id].key),id);
         obs_property_list_add_int(list,obs_module_text("StyleUltra"),STYLE_ULTRA);
     }else for(size_t i=0;i<sizeof(normal)/sizeof(normal[0]);i++)obs_property_list_add_int(list,obs_module_text(keys[i]),normal[i]);
     int selected=(int)obs_data_get_int(s,"style");
-    if(compact!=compact_style(selected))obs_data_set_int(s,"style",compact?STYLE_PRIME:STYLE_NEWS);
+    if(signature!=signature_style(selected)||(!signature&&compact!=compact_style(selected)))obs_data_set_int(s,"style",signature?STYLE_SIGNATURE_FIRST:compact?STYLE_PRIME:STYLE_NEWS);
     return style_changed(p,NULL,s);
 }
 static bool motion_changed(obs_properties_t *p,obs_property_t *property,obs_data_t *s)
@@ -1388,6 +1492,13 @@ static bool upper_mode_changed(obs_properties_t *p,obs_property_t *property,obs_
 static void set_palette(obs_data_t *s)
 {
     int style=(int)obs_data_get_int(s,"style");
+    if(signature_style(style)){
+        const struct signature_layout *d=&signature_layouts[style-STYLE_SIGNATURE_FIRST];
+        const char *bg[]={"header_bg","upper_bg","lower_bg","signature_subtitle_bg","signature_music_bg"};
+        const char *fg[]={"header_color","text_color","lower_text_color","signature_subtitle_color","signature_label_color"};
+        for(int i=0;i<5;i++){obs_data_set_int(s,bg[i],d->bg[i]);obs_data_set_int(s,fg[i],d->fg[i]);}
+        return;
+    }
     if(style>=STYLE_LIGHT&&style<=STYLE_DARK){
         const struct broadcast_layout *d=&broadcast_layouts[style];
         obs_data_set_int(s,"header_color",d->header_fg);obs_data_set_int(s,"text_color",d->upper_fg);
@@ -1416,7 +1527,12 @@ static bool apply_reference_layout(obs_properties_t *p,obs_property_t *property,
 {
     UNUSED_PARAMETER(p);UNUSED_PARAMETER(property);struct ticker *t=data;if(!t)return false;
     obs_data_t *s=obs_source_get_settings(t->self);
-    int style=(int)obs_data_get_int(s,"style");if(style<STYLE_NEWS||style>STYLE_DARK)style=STYLE_NEWS;
+    int style=(int)obs_data_get_int(s,"style");
+    if(signature_style(style)){
+        obs_data_set_int(s,"width",1920);obs_data_set_int(s,"upper_height",50);obs_data_set_int(s,"lower_height",50);
+        set_palette(s);obs_source_update(t->self,s);obs_data_release(s);return true;
+    }
+    if(style<STYLE_NEWS||style>STYLE_DARK)style=STYLE_NEWS;
     obs_data_set_int(s,"style",style);obs_data_set_int(s,"width",1370);
     const struct reference_profile *profile=&reference_profiles[style];float scale=1370.f/profile->width;
     obs_data_set_int(s,"upper_height",(long long)roundf(profile->top*scale)+5+(long long)roundf(profile->above*scale));
@@ -1503,6 +1619,15 @@ static obs_properties_t *properties(void *data)
     obs_properties_add_text(p,"stage",obs_module_text("Stage"),OBS_TEXT_INFO);
     obs_property_t *group=obs_properties_add_list(design_props,"style_group",obs_module_text("StyleGroup"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
     obs_property_list_add_int(group,obs_module_text("GroupNormal"),0);obs_property_list_add_int(group,obs_module_text("GroupCompact"),1);
+    obs_property_list_add_int(group,"Signature",2);
+    obs_properties_add_int_slider(design_props,"signature_hue",obs_module_text("SignatureHue"),0,360,1);
+    obs_properties_add_bool(design_props,"signature_animated",obs_module_text("SignatureAnimation"));
+    obs_properties_add_int_slider(design_props,"signature_speed",obs_module_text("SignatureSpeed"),10,300,1);
+    obs_properties_add_int_slider(design_props,"signature_intensity",obs_module_text("SignatureIntensity"),0,200,1);
+    obs_properties_add_color_alpha(design_props,"signature_subtitle_bg",obs_module_text("SignatureSubtitleBackground"));
+    obs_properties_add_color_alpha(design_props,"signature_music_bg",obs_module_text("SignatureMusicBackground"));
+    obs_properties_add_color_alpha(design_props,"signature_subtitle_color",obs_module_text("SignatureSubtitleColor"));
+    obs_properties_add_color_alpha(design_props,"signature_label_color",obs_module_text("SignatureLabelColor"));
     obs_property_set_modified_callback(group,group_changed);
     obs_property_t *style=obs_properties_add_list(design_props,"style",obs_module_text("Style"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
     obs_property_list_add_int(style,obs_module_text("StyleBasic"),STYLE_BASIC);
@@ -1608,6 +1733,8 @@ static obs_properties_t *properties(void *data)
     if(twitch.last_raid[0])obs_properties_add_text(twitch_props,"twitch_last_raid",twitch.last_raid,OBS_TEXT_INFO);
     obs_properties_add_color_alpha(appearance_props,"text_color",obs_module_text("TextColor"));
     obs_properties_add_color_alpha(appearance_props,"lower_text_color",obs_module_text("LowerTextColor"));
+    obs_properties_add_bool(appearance_props,"news_label_custom",obs_module_text("NewsLabelCustom"));
+    obs_properties_add_color_alpha(appearance_props,"news_label_color",obs_module_text("NewsLabelColor"));
     obs_properties_add_color_alpha(appearance_props,"upper_bg",obs_module_text("UpperBackground"));
     obs_properties_add_color_alpha(appearance_props,"lower_bg",obs_module_text("LowerBackground"));
     obs_properties_add_button2(p,"refresh_status",obs_module_text("RefreshStatus"),refresh_status,data);

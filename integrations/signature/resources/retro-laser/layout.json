@@ -1,0 +1,186 @@
+{
+  "schema": "nexus.signature.graphic-resource.v1",
+  "id": "retro-laser",
+  "name": "Retro Laser",
+  "planned_style_id": 21,
+  "resource_status": "assembled_for_integration",
+  "native_render_validated": false,
+  "base_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "alpha": "straight",
+  "color_space": "sRGB",
+  "reference_transform": {
+    "uniform_scale": 1.075268817204301,
+    "scaled_source_size": [
+      1144,
+      100
+    ],
+    "source_cuts_scaled": [
+      602,
+      801
+    ],
+    "inserted_widths": [
+      388,
+      388
+    ],
+    "horizontal_stretch": false
+  },
+  "text_safe_rects": {
+    "header": [
+      153,
+      18,
+      253,
+      52
+    ],
+    "subtitle": [
+      152,
+      54,
+      254,
+      77
+    ],
+    "upper": [
+      498,
+      19,
+      1859,
+      47
+    ],
+    "news": [
+      360,
+      54,
+      1860,
+      77
+    ],
+    "music_label": [
+      348,
+      22,
+      470,
+      44
+    ]
+  },
+  "default_text_colors": {
+    "header": "#ffffff",
+    "subtitle": "#ffffff",
+    "upper": "#ffffff",
+    "news": "#ffffff"
+  },
+  "default_background_colors": {
+    "header": "#120229",
+    "music": "#17022d",
+    "news": "#01082a",
+    "upper": "#01041f"
+  },
+  "music_plate_translation": [
+    -64,
+    0
+  ],
+  "text_rotation_degrees_ccw": {},
+  "plate_centroid_anchors": {
+    "header": [
+      202.54403521524915,
+      46.68679630078345
+    ],
+    "subtitle": [
+      202.54403521524915,
+      46.68679630078345
+    ]
+  },
+  "vertical_alignment": {
+    "method": "visible_ink_bounds_centered_on_physical_face",
+    "upper_shared_center_y": 33.0,
+    "news_center_y": 65.5,
+    "horizontal_alignment_changed": true,
+    "horizontal_change_scope": [
+      "header",
+      "subtitle"
+    ]
+  },
+  "text_baked_into_artwork": false,
+  "hue": {
+    "degrees": [
+      0,
+      360
+    ],
+    "neutral_values": [
+      0,
+      360
+    ],
+    "main_mask": "mask-accents.png",
+    "hype_mask": "mask-hype-accents.png",
+    "preserve_luminance": true
+  },
+  "hype": {
+    "width_policy": "existing_hype_width_setting; 0 = 0.65 * source_width",
+    "safe_rect": [
+      35,
+      8,
+      1213,
+      21
+    ],
+    "field_rects": {
+      "badge": [
+        38,
+        8,
+        328,
+        21
+      ],
+      "message": [
+        334,
+        8,
+        752,
+        21
+      ],
+      "level": [
+        758,
+        8,
+        952,
+        21
+      ],
+      "percent": [
+        958,
+        8,
+        1089,
+        21
+      ],
+      "remaining": [
+        1095,
+        8,
+        1210,
+        21
+      ]
+    },
+    "attach_y": 17,
+    "base_anchor": "unchanged",
+    "relative_top": -11,
+    "draw_order": [
+      "main",
+      "native_main_text",
+      "hype",
+      "native_hype_text"
+    ],
+    "overlap_policy": "hype_front_masks_only_overlap; no vertical gap"
+  },
+  "alpha_reconstruction": {
+    "main": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 30750,
+      "soft_alpha_pixels": 27794,
+      "opaque_pixels": 133456
+    },
+    "hype": {
+      "method": "border-connected matte extraction; estimated straight alpha",
+      "original_alpha_available": false,
+      "transparent_pixels": 2802,
+      "soft_alpha_pixels": 11308,
+      "opaque_pixels": 20834
+    }
+  },
+  "reference_source_sha256": "ef5d1e94d328c9c322bbc262b7680147aeea6fd7d23fc27297165f01e5433832",
+  "restoration_note": "Original ornament retained outside restoration faces. Hidden text surfaces, exterior alpha and hidden gear sectors are reconstructed from flattened reference sheets."
+}

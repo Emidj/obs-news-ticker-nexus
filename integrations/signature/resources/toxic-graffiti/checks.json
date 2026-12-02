@@ -1,0 +1,62 @@
+{
+  "id": "toxic-graffiti",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 46516,
+    "soft_alpha_pixels": 26376,
+    "opaque_pixels": 119108
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 4921,
+    "soft_alpha_pixels": 10694,
+    "opaque_pixels": 19329
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      69,
+      14,
+      191,
+      51
+    ],
+    "subtitle": [
+      104,
+      57,
+      168,
+      75
+    ],
+    "upper": [
+      439,
+      18,
+      1859,
+      47
+    ],
+    "news": [
+      286,
+      49,
+      1860,
+      72
+    ],
+    "music_label": [
+      316,
+      22,
+      415,
+      44
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}

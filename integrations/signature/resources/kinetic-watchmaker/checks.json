@@ -1,0 +1,56 @@
+{
+  "id": "kinetic-watchmaker",
+  "main_size": [
+    1920,
+    100
+  ],
+  "hype_size": [
+    1248,
+    28
+  ],
+  "main_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 24175,
+    "soft_alpha_pixels": 17500,
+    "opaque_pixels": 150325
+  },
+  "hype_alpha": {
+    "method": "border-connected matte extraction; estimated straight alpha",
+    "original_alpha_available": false,
+    "transparent_pixels": 2421,
+    "soft_alpha_pixels": 10200,
+    "opaque_pixels": 22323
+  },
+  "neutral_hue_bit_exact": true,
+  "hue_changes_outside_mask": 0,
+  "text_safe_regions": {
+    "header": [
+      123,
+      18,
+      246,
+      51
+    ],
+    "subtitle": [
+      151,
+      54,
+      223,
+      73
+    ],
+    "upper": [
+      332,
+      14,
+      1826,
+      47
+    ],
+    "news": [
+      332,
+      49,
+      1827,
+      81
+    ]
+  },
+  "all_clip_regions_nonempty": true,
+  "horizontal_stretch": false,
+  "runtime_obs_tested": false
+}
