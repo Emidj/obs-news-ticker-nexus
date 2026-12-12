@@ -54,6 +54,7 @@ def run(args):
 def main():
     runpy.run_path(str(ROOT/"scripts/stage-signature.py"),run_name="__main__")
     runpy.run_path(str(ROOT/"scripts/localization.py"),run_name="__main__")
+    runpy.run_path(str(ROOT/"scripts/stage-signature-chat.py"),run_name="__main__")
     BUILD.mkdir(exist_ok=True)
     version=(ROOT/'VERSION').read_text().strip()
     if not re.fullmatch(r'\d+\.\d+\.\d+',version): raise ValueError('Invalid release version')
@@ -119,6 +120,7 @@ END
     plugin=ROOT/'dist/obs-news-ticker-nexus'
     (plugin/'bin/64bit').mkdir(parents=True,exist_ok=True)
     shutil.copy2(BUILD/'obs-news-ticker-nexus.dll',plugin/'bin/64bit')
+    shutil.copy2(BUILD/'ticker-chat/RelWithDebInfo/nexus-ticker-chat.dll',plugin/'bin/64bit')
     shutil.copytree(ROOT/'data',plugin/'data',dirs_exist_ok=True)
     for filename in ('README.md','LICENSE'):
         if (ROOT/filename).exists(): shutil.copy2(ROOT/filename,plugin/filename)

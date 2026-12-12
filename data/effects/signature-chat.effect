@@ -1,0 +1,37 @@
+uniform float4x4 ViewProj;
+uniform texture2d image;
+uniform texture2d masks;
+uniform float4 tint;
+uniform float4 original;
+uniform float4 accent;
+uniform float4 original_accent;
+uniform float4 label_tint;
+uniform float chat_height;
+uniform float band_split;
+sampler_state tex {Filter=Linear;AddressU=Clamp;AddressV=Clamp;};
+struct Vert {float4 pos:POSITION;float2 uv:TEXCOORD0;};
+Vert VS(Vert v){v.pos=mul(float4(v.pos.xyz,1),ViewProj);return v;}
+float4 paint_art(float2 uv){
+ float4 p=image.Sample(tex,uv),m=masks.Sample(tex,uv);
+ float label=min(m.a,m.g),body=max(0,m.g-label);
+ p.rgb=lerp(p.rgb,saturate(p.rgb+tint.rgb-original.rgb),body);
+ p.rgb=lerp(p.rgb,saturate(p.rgb+label_tint.rgb-original.rgb),label);
+ p.a*=lerp(1,tint.a,body)*lerp(1,label_tint.a,label);
+ p.rgb=lerp(p.rgb,saturate(p.rgb+accent.rgb-original_accent.rgb),m.b);
+ p.a*=lerp(1,accent.a,m.b);
+ return float4(p.rgb*p.a,p.a);
+}
+float4 Art(Vert v):TARGET {return paint_art(float2(v.uv.x,(100+v.uv.y*chat_height)/(100+chat_height)));}
+float4 Join(Vert v):TARGET {
+ float split=clamp(band_split,.01,.99);
+ float refy=v.uv.y<split?v.uv.y/split*.5:.5+(v.uv.y-split)/(1-split)*.5;
+ return paint_art(float2(v.uv.x,refy*100/(100+chat_height)));
+}
+float4 Content(Vert v):TARGET {
+ float2 uv=float2(v.uv.x,(100+v.uv.y*chat_height)/(100+chat_height));
+ return image.Sample(tex,v.uv)*masks.Sample(tex,uv).r;
+}
+technique Art {pass {vertex_shader=VS(v);pixel_shader=Art(v);}}
+technique Content {pass {vertex_shader=VS(v);pixel_shader=Content(v);}}
+
+technique Join {pass {vertex_shader=VS(v);pixel_shader=Join(v);}}

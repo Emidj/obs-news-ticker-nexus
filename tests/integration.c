@@ -477,6 +477,8 @@ static void news_label_checks(obs_source_t *source)
     obs_data_release(settings);
 }
 #include "signature-checks.h"
+#include "text-offset-checks.h"
+#include "info-font-checks.h"
 int main(int argc,char **argv)
 {
     if(argc!=4) return 2;
@@ -512,6 +514,8 @@ int main(int argc,char **argv)
     if(!s || !obs_source_get_width(s)) {obs_source_release(s);obs_shutdown();return 6;}
     obs_source_inc_showing(s);
     settle();
+    if(getenv("NEXUS_TICKER_INFO_FONT_QA")){info_font_checks();obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}
+    if(getenv("NEXUS_TICKER_OFFSET_QA")){text_offset_checks();obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}
     if(getenv("NEXUS_TICKER_SIGNATURE_QA")){signature_checks();obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}
     if(getenv("NEXUS_TICKER_LABEL_QA")){news_label_checks(s);obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}
     if(getenv("NEXUS_TICKER_HYPE_QA")){hype_checks();obs_source_dec_showing(s);obs_source_release(s);obs_shutdown();printf("RESULT checks=%d failures=%d\n",checks,failures);return failures?1:0;}

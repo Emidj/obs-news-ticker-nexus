@@ -1,0 +1,25 @@
+{
+  "source": "OBS Twitch Overlays/src",
+  "license": "GPL-2.0-or-later",
+  "files": {
+    "adapters/alert-shader.hpp": "b5cfd65a9fcfe7f6b0032df12accb1966e2215f69cfa4f03fe80946456795ed0",
+    "adapters/hype-shader.hpp": "3c2a88805851f894585634a9c4d072869db1f9e47aba7edee2ca4434b7411493",
+    "adapters/obs-visual-renderer.cpp": "88a93fe2e2e4b5b84988b9638b9b66e8d6b387cbb80c59d1654cdd4337ef84e0",
+    "adapters/obs-visual-renderer.hpp": "968d7b6520ecd2005a4573658ea9955d56e208da12928902e99e38a1d4362161",
+    "adapters/shoutout-shader.hpp": "11b23824154489dec11879459dd9024de9ae54746a71f158ce34331c3ad86ff6",
+    "chat/cheermotes.hpp": "8902fc537bf325e0b9eb73c9e0efd643d53bdd59e185dc0e70e7ecd285ad441d",
+    "chat/emote-cache.cpp": "d33417df1c17c7a949c2fc610c1b1d688b29271dc423a9ac9f70713dc750b648",
+    "chat/emote-cache.hpp": "32770196b81877aca6b5297b67181e46211d7e914304d8c2dc0c7cb12f6423e5",
+    "chat/emote-effects.hpp": "ac1cf834a650ffb9b96b6923cdba613038104285a26223945f8c0e6211a70904",
+    "chat/personal-catalog.hpp": "8fda4d4c23985ec773b8ea9f58bef4ea3c0e6ed27cd6fc4f2e6980258607853f",
+    "visual/asset-manager.cpp": "6b7590c44eadb897a0d6880bc5b5289b7e9408f8b06dc099f99f13465b0cb77d",
+    "visual/asset-manager.hpp": "021fd8a464b2de508876f3c57bd316b1f203ac75dc9bba5f65eff98c61813d33",
+    "visual/motion.hpp": "b0f366c1ec67342ec789b9f7db0f92511eb87d90b8b171f3abab37ce10dbaa28",
+    "visual/README.md": "d531b021879f98859dddd56c013a91ca50aa88bbb17e984b4005e14f5f6f994b",
+    "visual/scene.hpp": "d27896de2bb1bfc012c7f0ce9a2b3e547bdee903337b97c2b1cf98d548e87ae1",
+    "visual/text-layout.cpp": "bb4b4362ccb4399d8a8b665ca6b77bddb9933ae382a78439a28240da8fcd4dc1",
+    "visual/text-layout.hpp": "f71b3aaf83753dcee76bc7145fa55d9dcbf85dc1a6f2a7eb900a03f52f4f48ec",
+    "visual/visual-engine.cpp": "e1a777e8d6a837e6e1ed1ac761931818765958283dd780a41fbbbdd36836baf9",
+    "visual/visual-engine.hpp": "94bd643538565e1d490f1b2f6091272c9f0ca5e3d6080dbdc21866f0ee40180e"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "styles": [
+    {
+      "id": "royal-velvet",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 153,
+      "maximum_clipped_sample_fraction": 0.3614,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "las-vegas",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 66,
+      "maximum_clipped_sample_fraction": 0.1333,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "toxic-graffiti",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 105,
+      "maximum_clipped_sample_fraction": 0.2314,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "holographic-origami",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 66,
+      "maximum_clipped_sample_fraction": 0.1333,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "retro-laser",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 66,
+      "maximum_clipped_sample_fraction": 0.1333,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "pop-art-riot",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 136,
+      "maximum_clipped_sample_fraction": 0.2962,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "kinetic-watchmaker",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 66,
+      "maximum_clipped_sample_fraction": 0.1333,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "porcelain-wave",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 66,
+      "maximum_clipped_sample_fraction": 0.1333,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "woven-signal",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 78,
+      "maximum_clipped_sample_fraction": 0.1584,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "paper-theatre",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 66,
+      "maximum_clipped_sample_fraction": 0.1333,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    },
+    {
+      "id": "lacquer-ink",
+      "heights_checked": 20,
+      "offsets_checked": 21,
+      "pixel_cases": 420,
+      "failures": 0,
+      "cases_with_expected_clipping": 66,
+      "maximum_clipped_sample_fraction": 0.1333,
+      "all_offsets_move_exactly_one_px": true,
+      "zero_offset_centred_within_half_px": true,
+      "no_content_outside_clip": true,
+      "fixed_original_base_coordinates": true
+    }
+  ],
+  "total_cases": 4620,
+  "failures": 0,
+  "scope": "Exported graphic PNGs, masks and sample text only; not native OBS or live Twitch. Arbitrary future user fonts require runtime validation.",
+  "font_px": 23,
+  "sample_emote_px": 20,
+  "height_range": [
+    36,
+    55
+  ],
+  "offset_range": [
+    -10,
+    10
+  ],
+  "ten_accepted_default_frames_pixel_identical": true,
+  "ticker_dll_unchanged": true,
+  "installer_unchanged": true
+}

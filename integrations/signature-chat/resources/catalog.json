@@ -1,0 +1,61 @@
+{
+  "schema": "nexus.signature.chat.graphics.catalog.v1",
+  "styles": [
+    {
+      "id": "royal-velvet",
+      "name": "Royal Velvet",
+      "layout": "royal-velvet/layout.json"
+    },
+    {
+      "id": "las-vegas",
+      "name": "Las Vegas",
+      "layout": "las-vegas/layout.json"
+    },
+    {
+      "id": "toxic-graffiti",
+      "name": "Toxic Graffiti",
+      "layout": "toxic-graffiti/layout.json"
+    },
+    {
+      "id": "holographic-origami",
+      "name": "Holographic Origami",
+      "layout": "holographic-origami/layout.json"
+    },
+    {
+      "id": "retro-laser",
+      "name": "Retro Laser",
+      "layout": "retro-laser/layout.json"
+    },
+    {
+      "id": "pop-art-riot",
+      "name": "Pop Art Riot",
+      "layout": "pop-art-riot/layout.json"
+    },
+    {
+      "id": "kinetic-watchmaker",
+      "name": "Kinetic Watchmaker",
+      "layout": "kinetic-watchmaker/layout.json"
+    },
+    {
+      "id": "porcelain-wave",
+      "name": "Porcelain Wave",
+      "layout": "porcelain-wave/layout.json"
+    },
+    {
+      "id": "woven-signal",
+      "name": "Woven Signal",
+      "layout": "woven-signal/layout.json"
+    },
+    {
+      "id": "paper-theatre",
+      "name": "Paper Theatre",
+      "layout": "paper-theatre/layout.json"
+    },
+    {
+      "id": "lacquer-ink",
+      "name": "Lacquer Ink",
+      "layout": "lacquer-ink/layout.json"
+    }
+  ],
+  "status": "graphic_resources_prepared_pending_visual_approval_and_plugin_integration"
+}

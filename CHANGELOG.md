@@ -1,3 +1,56 @@
+# OBS News Ticker NEXUS 1.2.5 — Official Stable Release
+
+Windows x64 for OBS Studio 32 / 33. Includes all updates since public 1.1.2.
+
+## Signature Twitch chat
+
+- Optional chat below all eleven Signature styles, attached without a gap and
+  preserving the ticker position. Height 36–55 px; vertical offset ±10 px.
+- Messages enter from the right and push preceding messages left, then remain
+  still until another message arrives. Adjustable entrance duration.
+- Long messages retain their natural width and overflow to the left inside the
+  lane, without ellipsis or automatic shrinking.
+- Independent chat-header font, size, style and color; separate chat background,
+  label-background, message and ornament colors.
+- Optional soft adaptive username shadows preserve Twitch colors.
+- Twitch, 7TV, BetterTTV and FrankerFaceZ emotes, animated GIF/WebP media,
+  personal catalogs, badges, moderation and optional command filtering.
+
+## Other updates since 1.1.2
+
+- Independent clock/weather fonts and upper/lower text offsets.
+- Correct chat loading from OBS's relative module paths.
+- Verified Core 1.3.2 and 1.4.0 support. Existing compatible Core 1.4.0 is retained;
+  it is not downgraded when other NEXUS plugins require it.
+- Installer/settings remain available in English, Spanish, Italian, French and German.
+- Current README and shared-Core documentation; 1.2.5 preserves the accepted
+  application behavior of 1.2.4.
+
+## Install
+
+Close OBS and run **OBS-News-Ticker-NEXUS-1.2.5-Windows-x64-Setup.exe**.
+The installer preserves scenes, settings, credentials and unrelated files.
+Automatic music requires the separate Playing NEXUS plugin.
+The installer is unsigned.
+
+## Validation
+
+522 checks passed for the final package: 416 native checks across the eleven
+styles with Core 1.4.0, 46 with Core 1.3.2, 29 codec/raster/motion checks and
+31 installer checks. Native checks use synthetic Core messages, not new live
+Twitch or prolonged-broadcast evidence.
+
+## Credits
+
+Weather: **Data from MET Norway — https://api.met.no/ — CC BY 4.0
+(rounded temperature; adapted symbols).** City data: **GeoNames —
+https://www.geonames.org/ — CC BY 4.0**, reorganized for local lookup.
+Keep the required weather attribution in your public stream credits.
+
+**a plugin from [DjEmiMas](https://discord.gg/dhcqZPDYh)**
+
+---
+
 # Changelog
 
 ## 1.1.2 — 2026-12-02

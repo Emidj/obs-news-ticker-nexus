@@ -1,4 +1,9 @@
-# Twitch Core Shared 1.3.1 — News Ticker 1.0.0
+# Twitch Core Shared — News Ticker NEXUS 1.2.5
+
+The official installer bundles unchanged Core 1.3.2 (ABI 6). Existing Core 1.4.0
+is also verified and is retained when installed, including when another plugin
+requires it. The ticker and its chat companion explicitly accept these two
+versions; other versions require separate compatibility verification.
 
 ## One shared runtime
 
@@ -14,7 +19,9 @@ reference; otherwise it is loaded only from the OBS executable directory, not a
 PATH search. Version/ABI are checked before retain. A known legacy private Overlay
 blocks startup. EXIT detaches and releases this owner; unload drops its module
 reference. Remaining owners continue to run. Only the UI thread calls Core APIs.
-Graphics threads copy an in-memory snapshot; no network or disk work occurs there.
+Graphics threads consume prepared event/text snapshots. Core authorization,
+chat network requests and chat font/media preparation run on the UI thread;
+authored textures are loaded and cached by the graphics renderer.
 
 The shared protected session path is
 `plugin_config/nexus-twitch-core/twitch-session.bin` in the selected OBS config.

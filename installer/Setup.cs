@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+﻿// SPDX-License-Identifier: GPL-2.0-or-later
 // Contract/resource inspection follows the NEXUS Dynamic Stream Title installer.
 using System;
 using System.IO;
@@ -19,7 +19,7 @@ using System.Windows.Forms;
 [assembly: AssemblyFileVersion(Payload.Version+".0")]
 [assembly: AssemblyInformationalVersion(Payload.Version)]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
-class Contract { public int Schema,Abi;public string Kind,Consumer,MinVersion,MaxVersionExclusive;public string Version=null; }
+class Contract { public int Schema,Abi;public string Kind,Consumer,MinVersion,MaxVersionExclusive;public string Version=null;public string[] VerifiedVersions=null; }
 class SharedRecord { public int Abi;public string Version,Hash;public bool OwnedByTitle=false;public List<string> Consumers=new List<string>();public List<Contract> Requirements=new List<Contract>(); }
 class InstallRecord { public string Version;public Dictionary<string,string> Files=new Dictionary<string,string>(); }
 internal sealed class NexusForm:Form {internal bool PreviewOnly;protected override bool ShowWithoutActivation {get{return PreviewOnly;}}}
@@ -74,14 +74,14 @@ static class Setup {
  static string Hash(byte[] bytes){using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
  static string FileHash(string path){return File.Exists(path)?Hash(File.ReadAllBytes(path)):null;}
  static byte[] Encode(object value){return Encoding.UTF8.GetBytes(Json.Serialize(value));}
- static T Read<T>(string path) where T:class {if(!File.Exists(path))return null;if(new FileInfo(path).Length>65536)throw new IOException(L.T("Manifiesto demasiado grande."));var value=Json.Deserialize<T>(File.ReadAllText(path));if(value==null)throw new IOException(L.T("Manifiesto inválido."));return value;}
+ static T Read<T>(string path) where T:class {if(!File.Exists(path))return null;if(new FileInfo(path).Length>(typeof(T)==typeof(InstallRecord)?1048576:65536))throw new IOException(L.T("Manifiesto demasiado grande."));var value=Json.Deserialize<T>(File.ReadAllText(path));if(value==null)throw new IOException(L.T("Manifiesto inválido."));return value;}
  static Version VersionOf(string text){Version value;if(text==null||!System.Text.RegularExpressions.Regex.IsMatch(text,@"^\d+\.\d+\.\d+$")||!Version.TryParse(text,out value))throw new IOException(L.T("Versión inválida."));return value;}
  static Contract Validate(Contract value,string kind){if(value==null||value.Schema!=1||value.Kind!=kind||value.Abi!=6)throw new IOException(L.T("Contrato de Twitch Core desconocido o incompatible."));if(kind=="core")VersionOf(value.Version);else if(String.IsNullOrWhiteSpace(value.Consumer)||VersionOf(value.MinVersion)>=VersionOf(value.MaxVersionExclusive))throw new IOException(L.T("Contrato de consumidor inválido."));return value;}
  static Contract DllContract(string path){
   IntPtr module=LoadLibraryEx(Path.GetFullPath(path),IntPtr.Zero,0x22);if(module==IntPtr.Zero)return null;
   try{IntPtr resource=FindResource(module,"NEXUS_TWITCH_CONTRACT",new IntPtr(10));if(resource==IntPtr.Zero)return null;uint size=SizeofResource(module,resource);if(size==0||size>65536)throw new IOException(L.T("Contrato inválido."));IntPtr pointer=LockResource(LoadResource(module,resource));if(pointer==IntPtr.Zero)throw new IOException(L.T("Contrato ilegible."));byte[] data=new byte[size];Marshal.Copy(pointer,data,0,(int)size);return Json.Deserialize<Contract>(Encoding.UTF8.GetString(data));}finally{FreeLibrary(module);}
  }
- static void Accepts(Contract consumer,Contract core){Validate(consumer,"consumer");Validate(core,"core");if(consumer.Abi!=core.Abi||VersionOf(core.Version)<VersionOf(consumer.MinVersion)||VersionOf(core.Version)>=VersionOf(consumer.MaxVersionExclusive))throw new IOException(L.T("Core incompatible con ")+consumer.Consumer+L.T(". No se ha actualizado."));}
+ static void Accepts(Contract consumer,Contract core){Validate(consumer,"consumer");Validate(core,"core");if(consumer.Abi!=core.Abi||VersionOf(core.Version)<VersionOf(consumer.MinVersion)||VersionOf(core.Version)>=VersionOf(consumer.MaxVersionExclusive)||(consumer.VerifiedVersions!=null&&!consumer.VerifiedVersions.Contains(core.Version)))throw new IOException(L.T("Core incompatible con ")+consumer.Consumer+L.T(". No se ha actualizado."));}
  static void Atomic(string path,byte[] data,bool backup){
   Directory.CreateDirectory(Path.GetDirectoryName(path));if(FileHash(path)==Hash(data))return;
   string temp=path+".nexus-new-"+Guid.NewGuid().ToString("N");
@@ -115,7 +115,7 @@ static class Setup {
   var own=Validate(Json.Deserialize<Contract>(Encoding.UTF8.GetString(Resource("ticker-contract"))),"consumer");
   var requirements=new List<Contract>{own};
   foreach(string path in Plugins(root)){
-   string name=Path.GetFileName(path);if(name.Equals(Id+".dll",StringComparison.OrdinalIgnoreCase))continue;
+   string name=Path.GetFileName(path);if(name.Equals(Id+".dll",StringComparison.OrdinalIgnoreCase)||name.Equals("nexus-ticker-chat.dll",StringComparison.OrdinalIgnoreCase))continue;
    var requirement=DllContract(path);if(requirement!=null){requirements.Add(Validate(requirement,"consumer"));continue;}
    if(name.Equals("obs-twitch-overlays.dll",StringComparison.OrdinalIgnoreCase)||name.Equals("obs-dynamic-stream-title.dll",StringComparison.OrdinalIgnoreCase)||new FileInfo(path).Length<100*1024*1024&&Encoding.ASCII.GetString(File.ReadAllBytes(path)).IndexOf("nexus-twitch-core.dll",StringComparison.OrdinalIgnoreCase)>=0)throw new IOException(L.T("No se puede comprobar la compatibilidad de ")+name+". Actualízalo primero.");
   }
@@ -128,7 +128,7 @@ static class Setup {
    if(shared!=null&&shared.Hash!=current)throw new IOException(L.T("El Core compartido cambió fuera del instalador. Se conserva."));
    if(current==Payload.Hashes["core"]||VersionOf(installed.Version)>VersionOf(packed.Version))selected=installed;
    else if(VersionOf(installed.Version)==VersionOf(packed.Version))throw new IOException(L.T("Misma versión de Core con contenido diferente. Se conserva."));
-   else{if(shared==null&&current!=Payload.PreviousCoreHash&&current!=Payload.PreviousTickerCoreHash&&current!=Payload.PreviousHypeCoreHash)throw new IOException(L.T("Core anterior no identificado; se conserva."));replace=true;}
+   else{if(shared==null&&current!=Payload.PreviousCoreHash&&current!=Payload.PreviousTickerCoreHash&&current!=Payload.PreviousHypeCoreHash&&current!=Payload.PreviousStableCoreHash)throw new IOException(L.T("Core anterior no identificado; se conserva."));replace=true;}
   }
   foreach(var requirement in requirements)Accepts(requirement,selected);
   if(shared==null)shared=new SharedRecord();shared.Abi=selected.Abi;shared.Version=selected.Version;shared.Hash=replace?Payload.Hashes["core"]:current;
@@ -148,7 +148,7 @@ static class Setup {
  }
  static void Check(bool ok,string name){if(!ok)throw new Exception("FAIL: "+name);Console.WriteLine("PASS "+name);}
  static bool Refused(Action operation){try{operation();return false;}catch{return true;}}
- static void SelfTest(string folder,string obs,string log,string previous){
+ static void SelfTest(string folder,string obs,string log,string previous,string newer){
   if(Directory.Exists(folder))throw new IOException(L.T("La carpeta de prueba debe ser nueva."));fixture=true;Directory.CreateDirectory(folder);
   string root=Path.Combine(folder,"OBS á ñ");Directory.CreateDirectory(Path.GetDirectoryName(PathIn(root,"bin/64bit/obs64.exe")));File.Copy(obs,PathIn(root,"bin/64bit/obs64.exe"));File.WriteAllText(Path.Combine(root,"portable_mode.txt"),"");
   var lines=new List<string>();Action<bool,string> test=(ok,name)=>{Check(ok,name);lines.Add("PASS "+name);};
@@ -162,7 +162,7 @@ static class Setup {
   test(Payload.ExtraFiles.All(item=>FileHash(PathIn(root,item.Key))==Payload.Hashes[item.Value]),"Signature shader and every runtime asset installed with exact hashes");
   test(FileVersionInfo.GetVersionInfo(PathIn(root,Plugin)).ProductVersion==Payload.Version,"plugin version matches installer version");
   test(new[]{"es-ES","en-US","it-IT","fr-FR","de-DE"}.All(locale=>File.Exists(PathIn(root,"data/obs-plugins/obs-news-ticker-nexus/locale/"+locale+".ini"))),"all five settings languages installed");
-  test(DllContract(PathIn(root,Plugin)).Consumer==Id&&DllContract(PathIn(root,Core)).Version=="1.3.1","embedded contracts inspect without execution");
+  test(DllContract(PathIn(root,Plugin)).Consumer==Id&&DllContract(PathIn(root,Core)).Version=="1.3.2","embedded contracts inspect without execution");
   Install(root);test(Read<SharedRecord>(PathIn(root,Shared)).Consumers.Count(c=>c==Id)==1,"idempotent reinstall and shared registration");
   File.WriteAllText(PathIn(root,"data/obs-plugins/obs-news-ticker-nexus/locale/es-ES.ini"),"changed");Install(root);test(Directory.GetFiles(Path.GetDirectoryName(PathIn(root,"data/obs-plugins/obs-news-ticker-nexus/locale/es-ES.ini")),"*.nexus-backup-*").Length>0,"replacement backup");
   string unrelated=PathIn(root,"obs-plugins/64bit/unrelated.dll");File.WriteAllText(unrelated,"keep");string config=PathIn(root,"config/obs-studio/plugin_config/nexus-twitch-core/user.txt");Atomic(config,Encoding.UTF8.GetBytes("keep-state"),false);
@@ -175,7 +175,7 @@ static class Setup {
   var record=Read<InstallRecord>(PathIn(root,Manifest));record.Version="0.7.1";Atomic(PathIn(root,Manifest),Encode(record),false);Install(root);test(Read<InstallRecord>(PathIn(root,Manifest)).Version==Payload.Version&&FileHash(scene)==sceneHash&&File.ReadAllText(config)=="keep-state","development upgrade preserves scene settings and credentials");
   record=Read<InstallRecord>(PathIn(root,Manifest));record.Version="99.0.0";Atomic(PathIn(root,Manifest),Encode(record),false);test(Refused(()=>Install(root)),"plugin downgrade rejected");record.Version=Payload.Version;Atomic(PathIn(root,Manifest),Encode(record),false);
   if(previous!=null){
-   string previousHash=FileHash(previous);test(previousHash==Payload.PreviousCoreHash||previousHash==Payload.PreviousTickerCoreHash||previousHash==Payload.PreviousHypeCoreHash,"recognized previous Core fixture");
+   string previousHash=FileHash(previous);test(previousHash==Payload.PreviousCoreHash||previousHash==Payload.PreviousTickerCoreHash||previousHash==Payload.PreviousHypeCoreHash||previousHash==Payload.PreviousStableCoreHash,"recognized previous Core fixture");
    Atomic(PathIn(root,Core),File.ReadAllBytes(previous),false);shared.Hash=previousHash;shared.Version=DllContract(previous).Version;Atomic(PathIn(root,Shared),Encode(shared),false);
    Install(root);test(FileHash(PathIn(root,Core))==Payload.Hashes["core"],"compatible previous Core upgraded");
    test(Directory.GetFiles(Path.GetDirectoryName(PathIn(root,Core)),"*.nexus-backup-*").Any(path=>FileHash(path)==previousHash),"previous Core backup retained");
@@ -184,6 +184,14 @@ static class Setup {
     string legacyRoot=Path.Combine(folder,"OBS120");Directory.CreateDirectory(Path.GetDirectoryName(PathIn(legacyRoot,"bin/64bit/obs64.exe")));File.Copy(obs,PathIn(legacyRoot,"bin/64bit/obs64.exe"));File.WriteAllText(Path.Combine(legacyRoot,"portable_mode.txt"),"");
     Atomic(PathIn(legacyRoot,Core),File.ReadAllBytes(previous),false);Install(legacyRoot);test(FileHash(PathIn(legacyRoot,Core))==Payload.Hashes["core"],"recognized previous Core without registry upgrades safely");
    }
+  }
+  if(newer!=null){
+   string newerHash=FileHash(newer);var newerContract=Validate(DllContract(newer),"core");test(newerContract.Version=="1.4.0","newer Core fixture identity");
+   Atomic(PathIn(root,Core),File.ReadAllBytes(newer),false);shared=Read<SharedRecord>(PathIn(root,Shared));shared.Hash=newerHash;shared.Version=newerContract.Version;shared.Requirements.First(r=>r.Consumer=="other").MinVersion="1.4.0";Atomic(PathIn(root,Shared),Encode(shared),false);
+   var stale=Resource("chat-bridge");const string marker="\"MaxVersionExclusive\": \"1.4.1\"";int position=Encoding.ASCII.GetString(stale).IndexOf(marker,StringComparison.Ordinal);test(position>=0,"own companion contract fixture found");var changed=Encoding.ASCII.GetBytes(marker.Replace("1.4.1","1.3.3"));Array.Copy(changed,0,stale,position,changed.Length);Atomic(PathIn(root,"obs-plugins/64bit/nexus-ticker-chat.dll"),stale,false);
+   Install(root);test(FileHash(PathIn(root,Core))==newerHash,"Core 1.4.0 reused without downgrade for other consumer");
+   test(FileHash(PathIn(root,"obs-plugins/64bit/nexus-ticker-chat.dll"))==Payload.Hashes["chat-bridge"],"old own companion contract replaced during upgrade");
+   test(DllContract(PathIn(root,Plugin)).VerifiedVersions.Contains("1.4.0")&&DllContract(PathIn(root,"obs-plugins/64bit/nexus-ticker-chat.dll")).VerifiedVersions.Contains("1.4.0"),"both ticker and chat declare verified Core 1.4.0");
   }
   File.WriteAllText(PathIn(root,Plugin),"modified");test(Refused(()=>Uninstall(root))&&File.ReadAllText(PathIn(root,Plugin))=="modified","modified plugin not deleted");
   File.WriteAllText(log,String.Join(Environment.NewLine,lines)+"\nRESULT checks="+lines.Count+" failures=0\n");
@@ -198,7 +206,7 @@ static class Setup {
   form.Controls.Add(new Label{Text=Payload.Version,Left=362,Top=76,Width=525,Height=24,ForeColor=Color.FromArgb(170,178,199),Font=new Font("Segoe UI",11)});
   form.Controls.Add(new Label{Text="Idioma",Left=362,Top=116,Width=90,Height=24});
   var language=new ComboBox{Left=460,Top=112,Width=230,DropDownStyle=ComboBoxStyle.DropDownList,BackColor=Color.FromArgb(37,42,62),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};language.Items.AddRange(L.Names);language.SelectedIndex=L.Language;form.Controls.Add(language);
-  form.Controls.Add(new Label{Text="OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.1 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.",Left=362,Top=160,Width=525,Height=56});
+  form.Controls.Add(new Label{Text="OBS 32.x / 33.x · Windows x64 · Twitch Core Shared 1.3.2 incluido\nCierra OBS. Se conservarán tus escenas, credenciales e historial.",Left=362,Top=160,Width=525,Height=56});
   form.Controls.Add(new Label{Text="17 estilos · Música · Twitch · World Weather\nBreaking News de Hype Train con ancho y altura ajustables.\nNow Playing automático requiere Playing NEXUS instalado.",Left=362,Top=235,Width=525,Height=70,ForeColor=Color.FromArgb(190,197,215)});
   form.Controls.Add(new Label{Text="Carpeta de OBS Studio",Left=362,Top=322,Width=525,Height=22});
   var folder=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"obs-studio"),Left=362,Top=350,Width=410,BackColor=Color.FromArgb(30,34,48),ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle};form.Controls.Add(folder);
@@ -217,9 +225,9 @@ static class Setup {
     L.Language=Array.IndexOf(L.Codes,args[1]);if(L.Language<0)L.Language=1;Application.EnableVisualStyles();
     using(var form=CreateForm(true)){form.Opacity=0;form.ShowInTaskbar=false;form.StartPosition=FormStartPosition.Manual;form.Location=new Point(-32000,-32000);form.Show();Application.DoEvents();form.PerformLayout();using(var bitmap=new Bitmap(form.Width,form.Height)){form.DrawToBitmap(bitmap,new Rectangle(0,0,bitmap.Width,bitmap.Height));bitmap.Save(args[2],System.Drawing.Imaging.ImageFormat.Png);}}return 0;
    }
-   if((args.Length==4||args.Length==5)&&args[0]=="/selftest"){SelfTest(args[1],args[2],args[3],args.Length==5?args[4]:null);return 0;}
+   if((args.Length==4||args.Length==5||args.Length==6)&&args[0]=="/selftest"){SelfTest(args[1],args[2],args[3],args.Length>=5?args[4]:null,args.Length==6?args[5]:null);return 0;}
    if(args.Length==2&&(args[0]=="/install"||args[0]=="/uninstall")){RequireClosed(Process.GetProcessesByName("obs64").Length!=0);if(args[0]=="/install")Install(args[1]);else Uninstall(args[1]);return 0;}
    Application.EnableVisualStyles();using(var form=CreateForm())Application.Run(form);return 0;
-  }catch(Exception error){if((args.Length==4||args.Length==5)&&args[0]=="/selftest")File.WriteAllText(args[3],error.ToString());else if(args.Length>0&&args[0]=="/preview")Console.Error.WriteLine(error.ToString());else MessageBox.Show(error.Message,"OBS News Ticker NEXUS");return 1;}
+  }catch(Exception error){if((args.Length==4||args.Length==5||args.Length==6)&&args[0]=="/selftest")File.WriteAllText(args[3],error.ToString());else if(args.Length>0&&args[0]=="/preview")Console.Error.WriteLine(error.ToString());else MessageBox.Show(error.Message,"OBS News Ticker NEXUS");return 1;}
  }
 }

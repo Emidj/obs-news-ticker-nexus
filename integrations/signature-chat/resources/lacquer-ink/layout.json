@@ -1,0 +1,479 @@
+{
+  "schema": "nexus.signature.chat.graphics.v1",
+  "id": "lacquer-ink",
+  "name": "Lacquer Ink",
+  "reference_width": 1920,
+  "base_height": 100,
+  "height_range": [
+    36,
+    55
+  ],
+  "default_height": 40,
+  "height_step": 1,
+  "offset_range": [
+    -10,
+    10
+  ],
+  "offset_step": 1,
+  "default_offset": 0,
+  "chat_draw_origin": [
+    0,
+    0
+  ],
+  "chat_draw_order": "chat artwork behind original base; content uses clip-content below base",
+  "height_growth": "down only; rows y<100 remain fixed",
+  "text_layer": "separate, editable; sample only",
+  "sample_text_px": 23,
+  "sample_badge_text_px": 18,
+  "sample_emote_px": 20,
+  "straight_alpha": true,
+  "opaque_backing_plane": false,
+  "original_source_hashes": {
+    "main.png": "defcdfeb13ac4da1be452413db1ee92ab0c6e7cf56e0d8d8ccd9855ba4d33c76",
+    "hype.png": "e62b8180f4f1283f868b419db0012825f767dc49d51d1828e322b9f374307ab1",
+    "layout.json": "6410cf305ae7ae75becc607d9dd1fae4f7d072ecde5bbc102098bf4253f02811"
+  },
+  "hue_policy": "apply to accent mask only; preserve frame alpha",
+  "variants": [
+    {
+      "height": 36,
+      "canvas_size": [
+        1920,
+        136
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        134
+      ],
+      "text_origin_y": 106,
+      "text_ink_height": 23,
+      "frame": "chat-36.png",
+      "clip": "clip-content-36.png",
+      "preview_clip": "clip-preview-36.png",
+      "alpha": "alpha-36.png",
+      "material": "mask-material-36.png",
+      "accents": "mask-accents-36.png",
+      "label_material": "mask-label-36.png"
+    },
+    {
+      "height": 37,
+      "canvas_size": [
+        1920,
+        137
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        135
+      ],
+      "text_origin_y": 107,
+      "text_ink_height": 23,
+      "frame": "chat-37.png",
+      "clip": "clip-content-37.png",
+      "preview_clip": "clip-preview-37.png",
+      "alpha": "alpha-37.png",
+      "material": "mask-material-37.png",
+      "accents": "mask-accents-37.png",
+      "label_material": "mask-label-37.png"
+    },
+    {
+      "height": 38,
+      "canvas_size": [
+        1920,
+        138
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        136
+      ],
+      "text_origin_y": 108,
+      "text_ink_height": 23,
+      "frame": "chat-38.png",
+      "clip": "clip-content-38.png",
+      "preview_clip": "clip-preview-38.png",
+      "alpha": "alpha-38.png",
+      "material": "mask-material-38.png",
+      "accents": "mask-accents-38.png",
+      "label_material": "mask-label-38.png"
+    },
+    {
+      "height": 39,
+      "canvas_size": [
+        1920,
+        139
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        137
+      ],
+      "text_origin_y": 108,
+      "text_ink_height": 23,
+      "frame": "chat-39.png",
+      "clip": "clip-content-39.png",
+      "preview_clip": "clip-preview-39.png",
+      "alpha": "alpha-39.png",
+      "material": "mask-material-39.png",
+      "accents": "mask-accents-39.png",
+      "label_material": "mask-label-39.png"
+    },
+    {
+      "height": 40,
+      "canvas_size": [
+        1920,
+        140
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        138
+      ],
+      "text_origin_y": 108,
+      "text_ink_height": 23,
+      "frame": "chat-40.png",
+      "clip": "clip-content-40.png",
+      "preview_clip": "clip-preview-40.png",
+      "alpha": "alpha-40.png",
+      "material": "mask-material-40.png",
+      "accents": "mask-accents-40.png",
+      "label_material": "mask-label-40.png"
+    },
+    {
+      "height": 41,
+      "canvas_size": [
+        1920,
+        141
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        139
+      ],
+      "text_origin_y": 109,
+      "text_ink_height": 23,
+      "frame": "chat-41.png",
+      "clip": "clip-content-41.png",
+      "preview_clip": "clip-preview-41.png",
+      "alpha": "alpha-41.png",
+      "material": "mask-material-41.png",
+      "accents": "mask-accents-41.png",
+      "label_material": "mask-label-41.png"
+    },
+    {
+      "height": 42,
+      "canvas_size": [
+        1920,
+        142
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        140
+      ],
+      "text_origin_y": 110,
+      "text_ink_height": 23,
+      "frame": "chat-42.png",
+      "clip": "clip-content-42.png",
+      "preview_clip": "clip-preview-42.png",
+      "alpha": "alpha-42.png",
+      "material": "mask-material-42.png",
+      "accents": "mask-accents-42.png",
+      "label_material": "mask-label-42.png"
+    },
+    {
+      "height": 43,
+      "canvas_size": [
+        1920,
+        143
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        141
+      ],
+      "text_origin_y": 110,
+      "text_ink_height": 23,
+      "frame": "chat-43.png",
+      "clip": "clip-content-43.png",
+      "preview_clip": "clip-preview-43.png",
+      "alpha": "alpha-43.png",
+      "material": "mask-material-43.png",
+      "accents": "mask-accents-43.png",
+      "label_material": "mask-label-43.png"
+    },
+    {
+      "height": 44,
+      "canvas_size": [
+        1920,
+        144
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        142
+      ],
+      "text_origin_y": 110,
+      "text_ink_height": 23,
+      "frame": "chat-44.png",
+      "clip": "clip-content-44.png",
+      "preview_clip": "clip-preview-44.png",
+      "alpha": "alpha-44.png",
+      "material": "mask-material-44.png",
+      "accents": "mask-accents-44.png",
+      "label_material": "mask-label-44.png"
+    },
+    {
+      "height": 45,
+      "canvas_size": [
+        1920,
+        145
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        143
+      ],
+      "text_origin_y": 111,
+      "text_ink_height": 23,
+      "frame": "chat-45.png",
+      "clip": "clip-content-45.png",
+      "preview_clip": "clip-preview-45.png",
+      "alpha": "alpha-45.png",
+      "material": "mask-material-45.png",
+      "accents": "mask-accents-45.png",
+      "label_material": "mask-label-45.png"
+    },
+    {
+      "height": 46,
+      "canvas_size": [
+        1920,
+        146
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        144
+      ],
+      "text_origin_y": 112,
+      "text_ink_height": 23,
+      "frame": "chat-46.png",
+      "clip": "clip-content-46.png",
+      "preview_clip": "clip-preview-46.png",
+      "alpha": "alpha-46.png",
+      "material": "mask-material-46.png",
+      "accents": "mask-accents-46.png",
+      "label_material": "mask-label-46.png"
+    },
+    {
+      "height": 47,
+      "canvas_size": [
+        1920,
+        147
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        145
+      ],
+      "text_origin_y": 112,
+      "text_ink_height": 23,
+      "frame": "chat-47.png",
+      "clip": "clip-content-47.png",
+      "preview_clip": "clip-preview-47.png",
+      "alpha": "alpha-47.png",
+      "material": "mask-material-47.png",
+      "accents": "mask-accents-47.png",
+      "label_material": "mask-label-47.png"
+    },
+    {
+      "height": 48,
+      "canvas_size": [
+        1920,
+        148
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        146
+      ],
+      "text_origin_y": 112,
+      "text_ink_height": 23,
+      "frame": "chat-48.png",
+      "clip": "clip-content-48.png",
+      "preview_clip": "clip-preview-48.png",
+      "alpha": "alpha-48.png",
+      "material": "mask-material-48.png",
+      "accents": "mask-accents-48.png",
+      "label_material": "mask-label-48.png"
+    },
+    {
+      "height": 49,
+      "canvas_size": [
+        1920,
+        149
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        147
+      ],
+      "text_origin_y": 113,
+      "text_ink_height": 23,
+      "frame": "chat-49.png",
+      "clip": "clip-content-49.png",
+      "preview_clip": "clip-preview-49.png",
+      "alpha": "alpha-49.png",
+      "material": "mask-material-49.png",
+      "accents": "mask-accents-49.png",
+      "label_material": "mask-label-49.png"
+    },
+    {
+      "height": 50,
+      "canvas_size": [
+        1920,
+        150
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        148
+      ],
+      "text_origin_y": 114,
+      "text_ink_height": 23,
+      "frame": "chat-50.png",
+      "clip": "clip-content-50.png",
+      "preview_clip": "clip-preview-50.png",
+      "alpha": "alpha-50.png",
+      "material": "mask-material-50.png",
+      "accents": "mask-accents-50.png",
+      "label_material": "mask-label-50.png"
+    },
+    {
+      "height": 51,
+      "canvas_size": [
+        1920,
+        151
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        149
+      ],
+      "text_origin_y": 114,
+      "text_ink_height": 23,
+      "frame": "chat-51.png",
+      "clip": "clip-content-51.png",
+      "preview_clip": "clip-preview-51.png",
+      "alpha": "alpha-51.png",
+      "material": "mask-material-51.png",
+      "accents": "mask-accents-51.png",
+      "label_material": "mask-label-51.png"
+    },
+    {
+      "height": 52,
+      "canvas_size": [
+        1920,
+        152
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        150
+      ],
+      "text_origin_y": 114,
+      "text_ink_height": 23,
+      "frame": "chat-52.png",
+      "clip": "clip-content-52.png",
+      "preview_clip": "clip-preview-52.png",
+      "alpha": "alpha-52.png",
+      "material": "mask-material-52.png",
+      "accents": "mask-accents-52.png",
+      "label_material": "mask-label-52.png"
+    },
+    {
+      "height": 53,
+      "canvas_size": [
+        1920,
+        153
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        151
+      ],
+      "text_origin_y": 115,
+      "text_ink_height": 23,
+      "frame": "chat-53.png",
+      "clip": "clip-content-53.png",
+      "preview_clip": "clip-preview-53.png",
+      "alpha": "alpha-53.png",
+      "material": "mask-material-53.png",
+      "accents": "mask-accents-53.png",
+      "label_material": "mask-label-53.png"
+    },
+    {
+      "height": 54,
+      "canvas_size": [
+        1920,
+        154
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        152
+      ],
+      "text_origin_y": 116,
+      "text_ink_height": 23,
+      "frame": "chat-54.png",
+      "clip": "clip-content-54.png",
+      "preview_clip": "clip-preview-54.png",
+      "alpha": "alpha-54.png",
+      "material": "mask-material-54.png",
+      "accents": "mask-accents-54.png",
+      "label_material": "mask-label-54.png"
+    },
+    {
+      "height": 55,
+      "canvas_size": [
+        1920,
+        155
+      ],
+      "body_rect": [
+        128,
+        102,
+        1760,
+        153
+      ],
+      "text_origin_y": 116,
+      "text_ink_height": 23,
+      "frame": "chat-55.png",
+      "clip": "clip-content-55.png",
+      "preview_clip": "clip-preview-55.png",
+      "alpha": "alpha-55.png",
+      "material": "mask-material-55.png",
+      "accents": "mask-accents-55.png",
+      "label_material": "mask-label-55.png"
+    }
+  ]
+}

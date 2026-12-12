@@ -224,7 +224,7 @@ static void compact_stream_copy(struct ticker *t,float x,float band)
                 prepare_news_ranges(t,s,i+1);
             }
         }
-        if(t->compact_captured[i])composite_news(t,gs_texrender_get_texture(t->compact_capture[i]),i+1,x,(band-h*scale)/2,(uint32_t)(w*scale*reference_body_width(t->style)),(uint32_t)(h*scale));
+        if(t->compact_captured[i])composite_news(t,gs_texrender_get_texture(t->compact_capture[i]),i+1,x,(band-h*scale)/2+t->text_offset[1],(uint32_t)(w*scale*reference_body_width(t->style)),(uint32_t)(h*scale));
         x+=w*scale*reference_body_width(t->style)+10;
         if(i<t->compact_count-1){
             if(t->style==STYLE_NEWS)filled_circle(x,band*.5f,3,(t->lower_color&0xff000000)|(t->header_bg&0xffffff));

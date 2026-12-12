@@ -28,6 +28,7 @@ MODULE_EXPORT const char *obs_module_description(void) { return "Native news tic
 enum { HEADER, UPPER, LOWER, SUBTITLE, UPPER_LABEL, LOWER_LABEL, CLOCK, WEATHER, MUSIC, HYPE_BADGE, HYPE_MESSAGE, HYPE_LEVEL, HYPE_PERCENT, HYPE_TIME, TEXT_COUNT };
 #include "ticker-style.h"
 #include "signature-layouts.h"
+#include "signature-chat-colors.h"
 #include "reference-profiles.h"
 static void signature_release_all(void);
 enum { MOTION_STATIC, MOTION_SCROLL, MOTION_BLOCKS, MOTION_ALTERNATE };
@@ -42,7 +43,10 @@ struct ticker {
     obs_source_t *text[TEXT_COUNT];
     bool has_text[TEXT_COUNT];
     int style;
+    bool chat_enabled;uint32_t chat_bg,chat_label_bg,chat_accent,chat_height,chat_art_height;int chat_art_style;void *chat_handle;
+    gs_texture_t *chat_art,*chat_masks;gs_effect_t *chat_effect;gs_texrender_t *chat_capture;
     int motion;
+    int text_offset[2]; /* Content only, source pixels; clipped inside each lane. */
     uint32_t scroll_speed, scroll_gap;
     uint32_t block_transition, block_hold, block_pause;
     double block_time[2];
@@ -131,6 +135,11 @@ struct ticker {
     uint32_t upper_color,lower_color;
 };
 static struct {gs_texture_t *map,*design,*compact;unsigned users;} shared_graphics;
+static uint32_t chat_default_text(int style){return style==22||style==24||style==26?0xff352415:0xffedf8ff;}
+static uint32_t chat_default_accent(int style){static const uint32_t colors[]={0xff74c7e9,0xff72cdff,0xff24fff2,0xfffff794,0xffee92f3,0xff3100b9,0xff75bce3,0xff773c10,0xff59a3ff,0xff686a08,0xff5d7bff};return signature_style(style)?colors[style-STYLE_SIGNATURE_FIRST]:0xffffffff;}
+static void configure_chat(struct ticker *t,obs_data_t *s);
+static void release_chat(struct ticker *t);
+static void set_chat_visible(struct ticker *t);
 static void prepare_compact_items(struct ticker *t,bool force);
 static uint32_t bounded(long long n, uint32_t lo, uint32_t hi)
 { return n < lo ? lo : n > hi ? hi : (uint32_t)n; }
@@ -364,6 +373,20 @@ static void migrate_heights(obs_data_t *s)
 }
 static void defaults(obs_data_t *s)
 {
+    obs_data_set_default_string(s,"chat_label","LIVE CHAT");
+    obs_data_set_default_bool(s,"chat_enabled",false);
+    obs_data_set_default_int(s,"chat_height",40);
+    obs_data_set_default_int(s,"chat_offset_y",0);
+    obs_data_set_default_int(s,"chat_entry_ms",350);
+    obs_data_t *chat_label_font=obs_data_create();obs_data_set_string(chat_label_font,"face","Arial");obs_data_set_int(chat_label_font,"size",18);obs_data_set_int(chat_label_font,"flags",OBS_FONT_BOLD);obs_data_set_default_obj(s,"chat_label_font",chat_label_font);obs_data_release(chat_label_font);
+    obs_data_set_default_int(s,"chat_font_size",23);
+    obs_data_set_default_int(s,"chat_color",4294967295);
+    obs_data_set_default_int(s,"chat_label_color",4294967295);
+    obs_data_set_default_bool(s,"chat_third_party",true);
+    obs_data_set_default_bool(s,"chat_animated",true);
+    obs_data_set_default_bool(s,"chat_badges",true);
+    obs_data_set_default_bool(s,"chat_name_shadow",true);
+    obs_data_set_default_bool(s,"chat_hide_commands",true);
     obs_data_set_default_int(s,"width",1920);
     obs_data_set_default_int(s,"upper_height",50);
     obs_data_set_default_int(s,"lower_height",50);
@@ -425,6 +448,8 @@ static void defaults(obs_data_t *s)
     obs_data_set_default_int(s,"header_color",0xffffffff);
     obs_data_set_default_int(s,"text_color",0xffffffff);
     obs_data_set_default_int(s,"lower_text_color",obs_data_get_int(s,"text_color"));
+    obs_data_set_default_int(s,"upper_text_offset_y",0);
+    obs_data_set_default_int(s,"lower_text_offset_y",0);
     obs_data_set_default_bool(s,"news_label_custom",false);
     obs_data_set_default_int(s,"news_label_color",0xff00d7ff);
     obs_data_set_default_int(s,"header_bg",0xff2424b8);
@@ -498,6 +523,10 @@ static void update(void *data, obs_data_t *s)
     obs_data_set_int(s,"style_group",signature_style(next_style)?2:compact_style(next_style)?1:0);
     if(signature_style(next_style)){
         const struct signature_layout *d=&signature_layouts[next_style-STYLE_SIGNATURE_FIRST];
+        obs_data_set_default_int(s,"chat_color",chat_default_text(next_style));obs_data_set_default_int(s,"chat_label_color",chat_default_accent(next_style));
+        obs_data_set_default_int(s,"chat_bg",chat_material_colors[next_style-STYLE_SIGNATURE_FIRST][0]);
+        obs_data_set_default_int(s,"chat_label_bg",chat_material_colors[next_style-STYLE_SIGNATURE_FIRST][0]);
+        obs_data_set_default_int(s,"chat_accent",chat_material_colors[next_style-STYLE_SIGNATURE_FIRST][1]);
         const char *bg[]={"header_bg","upper_bg","lower_bg","signature_subtitle_bg","signature_music_bg"};
         const char *fg[]={"header_color","text_color","lower_text_color","signature_subtitle_color","signature_label_color"};
         for(int i=0;i<5;i++){obs_data_set_default_int(s,bg[i],d->bg[i]);obs_data_set_default_int(s,fg[i],d->fg[i]);}
@@ -506,6 +535,9 @@ static void update(void *data, obs_data_t *s)
     migrate_heights(s);
     AcquireSRWLockExclusive(&t->lock);
     t->style=next_style;
+    configure_chat(t,s);
+    const char *offset_keys[]={"upper_text_offset_y","lower_text_offset_y"};
+    for(int row=0;row<2;row++){long long value=obs_data_get_int(s,offset_keys[row]);t->text_offset[row]=value<-10?-10:value>10?10:(int)value;}
     t->signature_hue=bounded(obs_data_get_int(s,"signature_hue"),0,360);
     t->signature_animated=obs_data_get_bool(s,"signature_animated");
     t->signature_speed=bounded(obs_data_get_int(s,"signature_speed"),10,300);
@@ -639,7 +671,9 @@ static void update(void *data, obs_data_t *s)
     }
     for (int i=0;i<TEXT_COUNT;i++) {
         obs_data_t *text=obs_data_create();
-        obs_data_t *input_font=obs_data_get_obj(s,"font");
+        const char *font_key=i==CLOCK?"clock_font":i==WEATHER?"weather_font":"font";
+        bool custom_info_font=(i==CLOCK||i==WEATHER)&&obs_data_has_user_value(s,font_key);
+        obs_data_t *input_font=obs_data_get_obj(s,custom_info_font?font_key:"font");
         obs_data_t *font=obs_data_create();
         const char *face=obs_data_get_string(input_font,"face");
         obs_data_set_string(font,"face",i==MUSIC?"Segoe UI Symbol":*face?face:"Arial");
@@ -653,7 +687,7 @@ static void update(void *data, obs_data_t *s)
         obs_data_set_int(font,"size",bounded(font_size,8,200));
         bool header_bold=t->style!=STYLE_WORLD&&t->style!=STYLE_BUSINESS&&t->style!=STYLE_CLEAN&&t->style!=STYLE_MAP;
         bool bold=i>=HYPE_BADGE||(t->style!=STYLE_BASIC&&((i==HEADER&&header_bold)||i==UPPER_LABEL||i==LOWER_LABEL||(i==CLOCK&&!compact_style(t->style))||((t->style==STYLE_NEWS||t->style==STYLE_BREAKING||t->style==STYLE_BUSINESS||t->style==STYLE_LIGHT)&&(i==LOWER||i==SUBTITLE))));
-        obs_data_set_int(font,"flags",obs_data_get_int(input_font,"flags")|(bold?OBS_FONT_BOLD:0));
+        obs_data_set_int(font,"flags",obs_data_get_int(input_font,"flags")|(bold&&!custom_info_font?OBS_FONT_BOLD:0));
         obs_data_release(input_font);
         obs_data_set_obj(text,"font",font);
         obs_data_release(font);
@@ -727,6 +761,7 @@ static void destroy(void *data)
     for(int i=0;i<12;i++)obs_source_release(t->compact_items[i]);
     for(int slot=0;slot<13;slot++)for(int i=0;i<24;i++)obs_source_release(t->news_measure[slot][i]);
     obs_enter_graphics();
+    release_chat(t);
     for(int row=0;row<2;row++) { gs_texrender_destroy(t->clip[row]); bfree(t->content[row]); }
     for(int i=0;i<TEXT_COUNT;i++) gs_texrender_destroy(t->text_capture[i]);
     for(int i=0;i<12;i++)gs_texrender_destroy(t->compact_capture[i]);
@@ -796,7 +831,7 @@ static uint32_t width(void *data)
 static uint32_t height(void *data)
 {
     struct ticker *t=data; AcquireSRWLockShared(&t->lock);
-    uint32_t n=(uint32_t)(t->upper_height+t->lower_height+(t->hype_enabled?t->hype_height-ticker_top_inset(t):0)); ReleaseSRWLockShared(&t->lock); return n;
+    uint32_t n=(uint32_t)(t->upper_height+t->lower_height+(t->chat_enabled?t->chat_height:0)+(t->hype_enabled?t->hype_height-ticker_top_inset(t):0)); ReleaseSRWLockShared(&t->lock); return n;
 }
 static void rectangle(float x,float y,float w,float h,uint32_t rgba)
 {
@@ -906,6 +941,7 @@ static void tick(void *data,float seconds)
 {
     struct ticker *t=data;
     if(!isfinite(seconds) || seconds<=0) return;
+    set_chat_visible(t);
     AcquireSRWLockExclusive(&t->lock);
     if(signature_style(t->style)&&t->signature_animated&&obs_source_showing(t->self))t->signature_time=fmod(t->signature_time+seconds*t->signature_speed/100.,1200.);
     if(style_has_map(t->style)&&t->map_enabled&&t->map_animated&&t->map_intensity&&obs_source_showing(t->self))t->map_time=fmod(t->map_time+seconds*t->map_speed/100.,80.);
@@ -971,12 +1007,12 @@ static void tick(void *data,float seconds)
     ReleaseSRWLockExclusive(&t->lock);
     /* Never rebuild a Qt properties view from background state changes: an editable-list modal may still own its widgets. */
 }
-static void moving_text(obs_source_t *s,float x,float band,float padding)
+static void moving_text(obs_source_t *s,float x,float band,float padding,float offset_y)
 {
     float h=(float)obs_source_get_height(s);
     if(h<=0) return;
     float scale=h>band-padding?(band-padding)/h:1;
-    gs_matrix_push(); gs_matrix_translate3f(x,(band-h*scale)/2,0);
+    gs_matrix_push(); gs_matrix_translate3f(x,(band-h*scale)/2+offset_y,0);
     gs_matrix_scale3f(scale,scale,1); obs_source_video_render(s); gs_matrix_pop();
 }
 static void draw_block(struct ticker *t,int row,float x,float y,float available,float band);
@@ -989,7 +1025,7 @@ static void draw_alternate(struct ticker *t,float x,float y,float available,floa
     if(!gs_texrender_begin(t->clip[1],(uint32_t)available,(uint32_t)band)) return;
     struct vec4 clear;vec4_zero(&clear);gs_clear(GS_CLEAR_COLOR,&clear,0,0);
     gs_ortho(0,available,0,band,-100,100);
-    draw_text(t,LOWER,0,0,available,band);
+    draw_text(t,LOWER,0,t->text_offset[1],available,band);
     gs_texrender_end(t->clip[1]);
     gs_effect_set_texture(gs_effect_get_param_by_name(t->fade_effect,"image"),gs_texrender_get_texture(t->clip[1]));
     gs_effect_set_float(gs_effect_get_param_by_name(t->fade_effect,"opacity"),(float)opacity);
@@ -1015,7 +1051,7 @@ static void draw_content(struct ticker *t,int row,float x,float y,float availabl
         }
         double overflow=fmax(0,moving_width-available);
         float offset=t->now_ping_pong?(float)ping_pong_offset(t->now_time,overflow,t->now_speed,t->now_pause/1000.0):0;
-        draw_text(t,UPPER,-offset,0,available,band);
+        draw_text(t,UPPER,-offset,t->text_offset[0],available,band);
         gs_texrender_end(t->clip[0]);
         gs_effect_set_texture(gs_effect_get_param_by_name(t->fade_effect,"image"),gs_texrender_get_texture(t->clip[0]));
         gs_effect_set_float(gs_effect_get_param_by_name(t->fade_effect,"opacity"),t->now_alpha);
@@ -1028,12 +1064,21 @@ static void draw_content(struct ticker *t,int row,float x,float y,float availabl
     obs_source_t *s=t->text[row?LOWER:UPPER];
     if(t->motion==MOTION_BLOCKS) {draw_block(t,row,x,y,available,band);return;}
     if(t->motion!=MOTION_SCROLL) {
-        if(signature_style(t->style)&&row&&available>=1&&band>=1){
+        if((signature_style(t->style)||t->text_offset[1])&&row&&available>=1&&band>=1){
             if(!t->clip[1])t->clip[1]=gs_texrender_create(GS_RGBA,GS_ZS_NONE);gs_texrender_reset(t->clip[1]);
             if(!gs_texrender_begin(t->clip[1],(uint32_t)available,(uint32_t)band))return;
             struct vec4 clear;vec4_zero(&clear);gs_clear(GS_CLEAR_COLOR,&clear,0,0);gs_ortho(0,available,0,band,-100,100);
-            draw_text(t,LOWER,0,0,available,band);gs_texrender_end(t->clip[1]);
-            composite_text(gs_texrender_get_texture(t->clip[1]),x,y,(uint32_t)available,(uint32_t)band);
+            draw_text(t,LOWER,0,t->text_offset[1],available,band);gs_texrender_end(t->clip[1]);
+            if(signature_style(t->style))composite_text(gs_texrender_get_texture(t->clip[1]),x,y,(uint32_t)available,(uint32_t)band);
+            else {
+                /* The off-screen lane is already premultiplied; preserve edge alpha. */
+                gs_effect_t *fx=obs_get_base_effect(OBS_EFFECT_DEFAULT);
+                gs_effect_set_texture(gs_effect_get_param_by_name(fx,"image"),gs_texrender_get_texture(t->clip[1]));
+                gs_blend_state_push();gs_blend_function(GS_BLEND_ONE,GS_BLEND_INVSRCALPHA);
+                gs_matrix_push();gs_matrix_translate3f(x,y,0);
+                while(gs_effect_loop(fx,"Draw"))gs_draw_sprite(NULL,0,(uint32_t)available,(uint32_t)band);
+                gs_matrix_pop();gs_blend_state_pop();
+            }
         }else draw_text(t,row?LOWER:UPPER,x,y,available,band);
         return;
     }
@@ -1055,16 +1100,16 @@ static void draw_content(struct ticker *t,int row,float x,float y,float availabl
      * Text is fitted vertically only, so long messages stay readable. */
     if(signature_style(t->style)){
         float full=(float)fmax(text_w,available);
-        draw_text(t,LOWER,-(float)t->phase[row],0,full,band);
-        draw_text(t,LOWER,(float)(t->period[row]-t->phase[row]),0,full,band);
+        draw_text(t,LOWER,-(float)t->phase[row],t->text_offset[1],full,band);
+        draw_text(t,LOWER,(float)(t->period[row]-t->phase[row]),t->text_offset[1],full,band);
     }else if(row&&t->news_label_custom){
         prepare_text(t,LOWER);float sh=(float)obs_source_get_height(s),scale=fminf(1,(band-(t->style!=STYLE_BASIC?6:12))/fmaxf(1,sh));
         uint32_t sw=(uint32_t)(obs_source_get_width(s)*scale),height=(uint32_t)(sh*scale);
-        composite_news(t,gs_texrender_get_texture(t->text_capture[LOWER]),0,-(float)t->phase[row],(band-sh*scale)/2,sw,height);
-        composite_news(t,gs_texrender_get_texture(t->text_capture[LOWER]),0,(float)(t->period[row]-t->phase[row]),(band-sh*scale)/2,sw,height);
+        composite_news(t,gs_texrender_get_texture(t->text_capture[LOWER]),0,-(float)t->phase[row],(band-sh*scale)/2+t->text_offset[1],sw,height);
+        composite_news(t,gs_texrender_get_texture(t->text_capture[LOWER]),0,(float)(t->period[row]-t->phase[row]),(band-sh*scale)/2+t->text_offset[1],sw,height);
     }else{
-        moving_text(s,-(float)t->phase[row],band,t->style!=STYLE_BASIC?6:12);
-        moving_text(s,(float)(t->period[row]-t->phase[row]),band,t->style!=STYLE_BASIC?6:12);
+        moving_text(s,-(float)t->phase[row],band,t->style!=STYLE_BASIC?6:12,t->text_offset[row]);
+        moving_text(s,(float)(t->period[row]-t->phase[row]),band,t->style!=STYLE_BASIC?6:12,t->text_offset[row]);
     }
     gs_texrender_end(t->clip[row]);
     composite_text(gs_texrender_get_texture(t->clip[row]),x,y,w,h);
@@ -1127,11 +1172,11 @@ static void draw_block(struct ticker *t,int row,float x,float y,float available,
     struct vec4 clear; vec4_zero(&clear); gs_clear(GS_CLEAR_COLOR,&clear,0,0);
     gs_ortho(0,available,0,band,-100,100);
     uint32_t color=row?t->lower_bg:t->upper_bg;
-    if(signature_style(t->style))draw_text(t,index,offset+16,0,card_width-32,band);
+    if(signature_style(t->style))draw_text(t,index,offset+16,t->text_offset[row],card_width-32,band);
     else{
         gradient(offset,3,card_width,band-6,shade(color,1.12f));
         rectangle(offset,3,3,band-6,t->header_bg);
-        draw_text(t,index,offset+16,3,card_width-32,band-6);
+        draw_text(t,index,offset+16,3+t->text_offset[row],card_width-32,band-6);
     }
     gs_texrender_end(t->clip[row]);
     /* Cards already contain premultiplied backgrounds and text. */
@@ -1336,6 +1381,7 @@ static void render_news(struct ticker *t)
 }
 #include "broadcast-layouts.h"
 #include "signature-render.h"
+#include "signature-chat.h"
 #include "hype-render.h"
 static void render(void *data,gs_effect_t *effect)
 {
@@ -1344,7 +1390,7 @@ static void render(void *data,gs_effect_t *effect)
     gs_blend_state_push(); gs_blend_function(GS_BLEND_ONE,GS_BLEND_INVSRCALPHA);
     if(signature_style(t->style)){
         gs_matrix_push();gs_matrix_translate3f(0,t->hype_enabled?t->hype_height-ticker_top_inset(t):0,0);
-        render_signature(t);gs_matrix_pop();render_hype(t);
+        render_signature_chat(t);render_signature(t);gs_matrix_pop();render_hype(t);
         gs_blend_state_pop();ReleaseSRWLockShared(&t->lock);return;
     }
     render_hype(t);
@@ -1418,6 +1464,7 @@ static bool style_changed(obs_properties_t *p,obs_property_t *property,obs_data_
     for(size_t i=0;i<sizeof(map_keys)/sizeof(map_keys[0]);i++)obs_property_set_visible(obs_properties_get(p,map_keys[i]),style_has_map((int)obs_data_get_int(s,"style")));
     weather_changed(p,NULL,s);
     int style=(int)obs_data_get_int(s,"style");
+    obs_property_set_visible(obs_properties_get(p,"section_chat"),signature_style(style));
     obs_property_set_visible(obs_properties_get(p,"section_map"),style_has_map(style));
     obs_property_set_visible(obs_properties_get(p,"section_weather"),news);
     obs_property_set_visible(obs_properties_get(p,"header_subtitle"),style==STYLE_NEWS||signature_style(style));
@@ -1472,6 +1519,8 @@ static bool clock_changed(obs_properties_t *p,obs_property_t *property,obs_data_
     UNUSED_PARAMETER(property);bool enabled=obs_data_get_bool(s,"clock_enabled");
     obs_property_set_visible(obs_properties_get(p,"clock_format"),enabled);
     obs_property_set_visible(obs_properties_get(p,"clock_seconds"),enabled);
+    obs_property_set_visible(obs_properties_get(p,"reset_clock_font"),enabled);
+    obs_property_set_visible(obs_properties_get(p,"clock_font"),enabled);
     return true;
 }
 static bool now_motion_changed(obs_properties_t *p,obs_property_t *property,obs_data_t *s)
@@ -1494,6 +1543,8 @@ static void set_palette(obs_data_t *s)
     int style=(int)obs_data_get_int(s,"style");
     if(signature_style(style)){
         const struct signature_layout *d=&signature_layouts[style-STYLE_SIGNATURE_FIRST];
+        obs_data_set_int(s,"chat_color",chat_default_text(style));obs_data_set_int(s,"chat_label_color",chat_default_accent(style));
+        obs_data_set_int(s,"chat_bg",chat_material_colors[style-STYLE_SIGNATURE_FIRST][0]);obs_data_set_int(s,"chat_label_bg",chat_material_colors[style-STYLE_SIGNATURE_FIRST][0]);obs_data_set_int(s,"chat_accent",chat_material_colors[style-STYLE_SIGNATURE_FIRST][1]);
         const char *bg[]={"header_bg","upper_bg","lower_bg","signature_subtitle_bg","signature_music_bg"};
         const char *fg[]={"header_color","text_color","lower_text_color","signature_subtitle_color","signature_label_color"};
         for(int i=0;i<5;i++){obs_data_set_int(s,bg[i],d->bg[i]);obs_data_set_int(s,fg[i],d->fg[i]);}
@@ -1568,6 +1619,14 @@ static bool disconnect_twitch(obs_properties_t *p,obs_property_t *property,void 
     UNUSED_PARAMETER(p);UNUSED_PARAMETER(property);UNUSED_PARAMETER(data);
     twitch_observer_disconnect();return true;
 }
+static bool reset_info_font(obs_properties_t *p,obs_property_t *property,void *data)
+{
+    UNUSED_PARAMETER(p);if(!data)return false;
+    struct ticker *t=data;obs_data_t *settings=obs_source_get_settings(t->self);
+    const char *key=!strcmp(obs_property_name(property),"reset_clock_font")?"clock_font":"weather_font";
+    obs_data_unset_user_value(settings,key);
+    obs_source_update(t->self,settings);obs_data_release(settings);return true;
+}
 static bool refresh_status(obs_properties_t *p,obs_property_t *property,void *data)
 {UNUSED_PARAMETER(p);UNUSED_PARAMETER(property);UNUSED_PARAMETER(data);return true;}
 static bool hype_changed(obs_properties_t *p,obs_property_t *property,obs_data_t *settings)
@@ -1586,12 +1645,36 @@ static obs_properties_t *properties(void *data)
     obs_properties_set_param(p,editor,bfree);
     obs_properties_t *design_props=obs_properties_create();
     obs_properties_add_group(p,"section_design",obs_module_text("SectionDesign"),OBS_GROUP_NORMAL,design_props);
+    obs_properties_t *appearance_props=obs_properties_create();
+    obs_properties_add_group(p,"section_appearance",obs_module_text("SectionAppearance"),OBS_GROUP_NORMAL,appearance_props);
     obs_properties_t *header_props=obs_properties_create();
     obs_properties_add_group(p,"section_header",obs_module_text("SectionHeader"),OBS_GROUP_NORMAL,header_props);
     obs_properties_t *now_props=obs_properties_create();
     obs_properties_add_group(p,"section_now",obs_module_text("SectionNow"),OBS_GROUP_NORMAL,now_props);
     obs_properties_t *news_props=obs_properties_create();
     obs_properties_add_group(p,"section_news",obs_module_text("SectionNews"),OBS_GROUP_NORMAL,news_props);
+    obs_properties_t *twitch_props=obs_properties_create();
+    obs_properties_add_group(p,"section_twitch",obs_module_text("SectionTwitch"),OBS_GROUP_NORMAL,twitch_props);
+    obs_properties_t *chat_props=obs_properties_create();
+    obs_properties_add_group(p,"section_chat",obs_module_text("SectionChat"),OBS_GROUP_NORMAL,chat_props);
+    obs_properties_add_bool(chat_props,"chat_enabled",obs_module_text("ChatEnabled"));
+    obs_properties_add_text(chat_props,"chat_label",obs_module_text("ChatLabel"),OBS_TEXT_DEFAULT);
+    obs_properties_add_font(chat_props,"chat_label_font",obs_module_text("ChatLabelFont"));
+    obs_properties_add_int_slider(chat_props,"chat_height",obs_module_text("ChatHeight"),36,55,1);
+    obs_properties_add_int_slider(chat_props,"chat_offset_y",obs_module_text("ChatOffset"),-10,10,1);
+    obs_properties_add_int_slider(chat_props,"chat_entry_ms",obs_module_text("ChatEntryDuration"),0,1500,25);
+    obs_properties_add_int_slider(chat_props,"chat_font_size",obs_module_text("ChatFontSize"),12,40,1);
+    obs_properties_add_color_alpha(chat_props,"chat_color",obs_module_text("ChatColor"));
+    obs_properties_add_color_alpha(chat_props,"chat_label_color",obs_module_text("ChatLabelColor"));
+    obs_properties_add_color_alpha(chat_props,"chat_bg",obs_module_text("ChatBackground"));
+    obs_properties_add_color_alpha(chat_props,"chat_label_bg",obs_module_text("ChatLabelBackground"));
+    obs_properties_add_color_alpha(chat_props,"chat_accent",obs_module_text("ChatAccent"));
+    obs_properties_add_bool(chat_props,"chat_third_party",obs_module_text("ChatThirdParty"));
+    obs_properties_add_bool(chat_props,"chat_animated",obs_module_text("ChatAnimated"));
+    obs_properties_add_bool(chat_props,"chat_badges",obs_module_text("ChatBadges"));
+    obs_properties_add_bool(chat_props,"chat_name_shadow",obs_module_text("ChatNameShadow"));
+    obs_properties_add_bool(chat_props,"chat_hide_commands",obs_module_text("ChatHideCommands"));
+    obs_properties_add_text(chat_props,"chat_help",obs_module_text("ChatHelp"),OBS_TEXT_INFO);
     obs_properties_t *hype_props=obs_properties_create();
     obs_properties_add_group(p,"section_hype",obs_module_text("SectionHype"),OBS_GROUP_NORMAL,hype_props);
     obs_property_t *hype=obs_properties_add_bool(hype_props,"hype_enabled",obs_module_text("HypeEnabled"));obs_property_set_modified_callback(hype,hype_changed);
@@ -1611,23 +1694,11 @@ static obs_properties_t *properties(void *data)
     obs_properties_add_group(p,"section_weather",obs_module_text("SectionWeather"),OBS_GROUP_NORMAL,weather_props);
     obs_properties_t *map_props=obs_properties_create();
     obs_properties_add_group(p,"section_map",obs_module_text("SectionMap"),OBS_GROUP_NORMAL,map_props);
-    obs_properties_t *appearance_props=obs_properties_create();
-    obs_properties_add_group(p,"section_appearance",obs_module_text("SectionAppearance"),OBS_GROUP_NORMAL,appearance_props);
-    obs_properties_t *twitch_props=obs_properties_create();
-    obs_properties_add_group(p,"section_twitch",obs_module_text("SectionTwitch"),OBS_GROUP_NORMAL,twitch_props);
 
     obs_properties_add_text(p,"stage",obs_module_text("Stage"),OBS_TEXT_INFO);
     obs_property_t *group=obs_properties_add_list(design_props,"style_group",obs_module_text("StyleGroup"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
     obs_property_list_add_int(group,obs_module_text("GroupNormal"),0);obs_property_list_add_int(group,obs_module_text("GroupCompact"),1);
     obs_property_list_add_int(group,"Signature",2);
-    obs_properties_add_int_slider(design_props,"signature_hue",obs_module_text("SignatureHue"),0,360,1);
-    obs_properties_add_bool(design_props,"signature_animated",obs_module_text("SignatureAnimation"));
-    obs_properties_add_int_slider(design_props,"signature_speed",obs_module_text("SignatureSpeed"),10,300,1);
-    obs_properties_add_int_slider(design_props,"signature_intensity",obs_module_text("SignatureIntensity"),0,200,1);
-    obs_properties_add_color_alpha(design_props,"signature_subtitle_bg",obs_module_text("SignatureSubtitleBackground"));
-    obs_properties_add_color_alpha(design_props,"signature_music_bg",obs_module_text("SignatureMusicBackground"));
-    obs_properties_add_color_alpha(design_props,"signature_subtitle_color",obs_module_text("SignatureSubtitleColor"));
-    obs_properties_add_color_alpha(design_props,"signature_label_color",obs_module_text("SignatureLabelColor"));
     obs_property_set_modified_callback(group,group_changed);
     obs_property_t *style=obs_properties_add_list(design_props,"style",obs_module_text("Style"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
     obs_property_list_add_int(style,obs_module_text("StyleBasic"),STYLE_BASIC);
@@ -1645,6 +1716,14 @@ static obs_properties_t *properties(void *data)
     obs_properties_add_button2(design_props,"apply_palette",obs_module_text("ApplyPalette"),apply_palette,data);
     obs_properties_add_button2(design_props,"apply_reference",obs_module_text("ApplyReference"),apply_reference_layout,data);
     obs_properties_add_text(design_props,"reference_info",obs_module_text("ReferenceInfo"),OBS_TEXT_INFO);
+    obs_properties_add_int_slider(design_props,"signature_hue",obs_module_text("SignatureHue"),0,360,1);
+    obs_properties_add_bool(design_props,"signature_animated",obs_module_text("SignatureAnimation"));
+    obs_properties_add_int_slider(design_props,"signature_speed",obs_module_text("SignatureSpeed"),10,300,1);
+    obs_properties_add_int_slider(design_props,"signature_intensity",obs_module_text("SignatureIntensity"),0,200,1);
+    obs_properties_add_color_alpha(design_props,"signature_subtitle_bg",obs_module_text("SignatureSubtitleBackground"));
+    obs_properties_add_color_alpha(design_props,"signature_music_bg",obs_module_text("SignatureMusicBackground"));
+    obs_properties_add_color_alpha(design_props,"signature_subtitle_color",obs_module_text("SignatureSubtitleColor"));
+    obs_properties_add_color_alpha(design_props,"signature_label_color",obs_module_text("SignatureLabelColor"));
     obs_property_t *motion=obs_properties_add_list(news_props,"motion",obs_module_text("Motion"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
     obs_property_list_add_int(motion,obs_module_text("MotionStatic"),MOTION_STATIC);
     obs_property_list_add_int(motion,obs_module_text("MotionScroll"),MOTION_SCROLL);
@@ -1667,6 +1746,9 @@ static obs_properties_t *properties(void *data)
     obs_property_list_add_int(format,obs_module_text("Clock24"),0);
     obs_property_list_add_int(format,obs_module_text("Clock12"),1);
     obs_properties_add_bool(clock_props,"clock_seconds",obs_module_text("ClockSeconds"));
+    obs_property_t *clock_font=obs_properties_add_font(clock_props,"clock_font",obs_module_text("ClockFont"));
+    obs_property_set_long_description(clock_font,obs_module_text("InfoFontHelp"));
+    obs_properties_add_button2(clock_props,"reset_clock_font",obs_module_text("ResetClockFont"),reset_info_font,data);
     obs_properties_add_text(header_props,"header_text",obs_module_text("Header"),OBS_TEXT_DEFAULT);
     obs_properties_add_text(header_props,"header_subtitle",obs_module_text("HeaderSubtitle"),OBS_TEXT_DEFAULT);
     obs_properties_add_text(now_props,"upper_label",obs_module_text("UpperLabel"),OBS_TEXT_DEFAULT);
@@ -1687,6 +1769,9 @@ static obs_properties_t *properties(void *data)
     obs_properties_add_text(now_props,"now_status",obs_module_text(status_keys[status]),OBS_TEXT_INFO);
     obs_properties_add_text(now_props,"upper_text",obs_module_text("Upper"),OBS_TEXT_DEFAULT);
     obs_properties_add_bool(design_props,"info_align_right",obs_module_text("InfoAlignRight"));
+    obs_property_t *weather_font=obs_properties_add_font(weather_props,"weather_font",obs_module_text("WeatherFont"));
+    obs_property_set_long_description(weather_font,obs_module_text("InfoFontHelp"));
+    obs_properties_add_button2(weather_props,"reset_weather_font",obs_module_text("ResetWeatherFont"),reset_info_font,data);
     obs_properties_add_int(weather_props,"weather_width",obs_module_text("WeatherWidth"),80,2000,10);
     obs_properties_add_int(now_props,"now_width",obs_module_text("NowWidth"),80,7680,1);
     obs_property_t *now_motion=obs_properties_add_list(now_props,"now_motion",obs_module_text("NowMotion"),OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_INT);
@@ -1731,26 +1816,47 @@ static obs_properties_t *properties(void *data)
     obs_properties_add_text(twitch_props,"twitch_shared_info",obs_module_text("TwitchSharedInfo"),OBS_TEXT_INFO);
     if(!twitch.feed_version)obs_properties_add_text(twitch_props,"twitch_upgrade_info",obs_module_text("TwitchUpgradeInfo"),OBS_TEXT_INFO);
     if(twitch.last_raid[0])obs_properties_add_text(twitch_props,"twitch_last_raid",twitch.last_raid,OBS_TEXT_INFO);
-    obs_properties_add_color_alpha(appearance_props,"text_color",obs_module_text("TextColor"));
-    obs_properties_add_color_alpha(appearance_props,"lower_text_color",obs_module_text("LowerTextColor"));
-    obs_properties_add_bool(appearance_props,"news_label_custom",obs_module_text("NewsLabelCustom"));
-    obs_properties_add_color_alpha(appearance_props,"news_label_color",obs_module_text("NewsLabelColor"));
-    obs_properties_add_color_alpha(appearance_props,"upper_bg",obs_module_text("UpperBackground"));
-    obs_properties_add_color_alpha(appearance_props,"lower_bg",obs_module_text("LowerBackground"));
+    obs_properties_add_color_alpha(now_props,"text_color",obs_module_text("TextColor"));
+    obs_properties_add_color_alpha(news_props,"lower_text_color",obs_module_text("LowerTextColor"));
+    obs_properties_add_bool(news_props,"news_label_custom",obs_module_text("NewsLabelCustom"));
+    obs_properties_add_color_alpha(news_props,"news_label_color",obs_module_text("NewsLabelColor"));
+    obs_properties_add_color_alpha(now_props,"upper_bg",obs_module_text("UpperBackground"));
+    obs_properties_add_color_alpha(news_props,"lower_bg",obs_module_text("LowerBackground"));
+    obs_property_t *upper_offset=obs_properties_add_int_slider(now_props,"upper_text_offset_y",obs_module_text("UpperTextOffsetY"),-10,10,1);
+    obs_property_int_set_suffix(upper_offset," px");
+    obs_property_set_long_description(upper_offset,obs_module_text("TextOffsetHelp"));
+    obs_property_t *lower_offset=obs_properties_add_int_slider(news_props,"lower_text_offset_y",obs_module_text("LowerTextOffsetY"),-10,10,1);
+    obs_property_int_set_suffix(lower_offset," px");
+    obs_property_set_long_description(lower_offset,obs_module_text("TextOffsetHelp"));
     obs_properties_add_button2(p,"refresh_status",obs_module_text("RefreshStatus"),refresh_status,data);
     obs_properties_add_text(p,"status_hint",obs_module_text("StatusHint"),OBS_TEXT_INFO);
     obs_properties_add_text(p,"credit","a plugin from <a href=\"https://discord.gg/dhcqZPDYh\">DjEmiMas</a>",OBS_TEXT_INFO);
     obs_data_t *settings=data?obs_source_get_settings(((struct ticker *)data)->self):obs_data_create();
+    /* UI defaults use independent copies; renderer inheritance never mutates
+     * or aliases nested font objects while queued GDI+ updates consume them. */
+    obs_data_t *general=obs_data_get_obj(settings,"font");
+    const char *font_keys[]={"clock_font","weather_font"};
+    for(int i=0;i<2;i++){
+        obs_data_t *inherited=obs_data_get_default_obj(settings,font_keys[i]);
+        if(!inherited){inherited=obs_data_create();obs_data_set_default_obj(settings,font_keys[i],inherited);}
+        obs_data_set_string(inherited,"face",obs_data_get_string(general,"face"));
+        obs_data_set_int(inherited,"size",obs_data_get_int(general,"size"));
+        obs_data_set_int(inherited,"flags",obs_data_get_int(general,"flags"));
+        obs_data_release(inherited);
+    }
+    obs_data_release(general);
     group_changed(p,NULL,settings);now_motion_changed(p,NULL,settings);hype_changed(p,NULL,settings);obs_data_release(settings);
     return p;
 }
+static void chat_show(void *data){struct ticker *t=data;AcquireSRWLockShared(&t->lock);if(t->chat_handle&&chat_visible)chat_visible(t->chat_handle,t->chat_enabled);ReleaseSRWLockShared(&t->lock);}
+static void chat_hide(void *data){struct ticker *t=data;AcquireSRWLockShared(&t->lock);if(t->chat_handle&&chat_visible)chat_visible(t->chat_handle,0);ReleaseSRWLockShared(&t->lock);}
 static struct obs_source_info info={
     .id="obs_news_ticker_nexus", .type=OBS_SOURCE_TYPE_INPUT,
     .output_flags=OBS_SOURCE_VIDEO|OBS_SOURCE_CUSTOM_DRAW,
     .get_name=name,.create=create,.destroy=destroy,.update=update,
     .get_defaults=defaults,.get_properties=properties,
     .get_width=width,.get_height=height,.video_render=render,
-    .video_tick=tick,
+    .video_tick=tick,.show=chat_show,.hide=chat_hide,
     .enum_active_sources=enumerate,.enum_all_sources=enumerate,
     .icon_type=OBS_ICON_TYPE_TEXT,
 };
@@ -1758,6 +1864,7 @@ bool obs_module_load(void)
 {
     if(!np_start())return false;
     if(!weather_start()){np_stop();return false;}
+    load_chat_bridge();
     obs_register_source(&info);
     blog(LOG_INFO,"[news-ticker-nexus] " NEXUS_TICKER_RELEASE " loaded");
     return true;
@@ -1842,5 +1949,7 @@ void obs_module_post_load(void)
 void obs_module_unload(void)
 {
     if(frontend_registered){remove_frontend_callback(frontend_event,NULL);frontend_registered=false;}
+    if(chat_shutdown)chat_shutdown();
+    if(chat_library){FreeLibrary(chat_library);chat_library=NULL;}
     detach_twitch();if(owned_core){FreeLibrary(owned_core);owned_core=NULL;}weather_stop();np_stop();
 }

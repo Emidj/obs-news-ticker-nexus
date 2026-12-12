@@ -1,0 +1,15 @@
+/* Generated from approved chat artwork. */
+#pragma once
+static const uint32_t chat_material_colors[11][2]={
+{0xff0d003cu,0xff3d7cb1u},
+{0xff040404u,0xff75aac7u},
+{0xff0f0f0fu,0xff06b7c1u},
+{0xff300300u,0xffcf5a89u},
+{0xff270010u,0xffecd707u},
+{0xffdef1fau,0xff557f4bu},
+{0xff1e1f1fu,0xff8690a1u},
+{0xfff0eeeeu,0xff92664fu},
+{0xff1f1813u,0xff2556c3u},
+{0xffd0ddeeu,0xff86895eu},
+{0xff030404u,0xffa2b1c1u},
+};

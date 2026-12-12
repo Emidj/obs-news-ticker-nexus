@@ -145,3 +145,33 @@ SignatureSubtitleBackground|Colore / opacità della targa del sottotitolo|Couleu
 SignatureMusicBackground|Colore / opacità della targa Now Playing|Couleur / opacité de la plaque Now Playing|Farbe / Deckkraft der Now-Playing-Platte
 SignatureSubtitleColor|Colore / opacità del testo del sottotitolo|Couleur / opacité du texte du sous-titre|Farbe / Deckkraft des Untertiteltexts
 SignatureLabelColor|Colore / opacità del testo Now Playing|Couleur / opacité du texte Now Playing|Farbe / Deckkraft des Now-Playing-Texts
+
+UpperTextOffsetY|Spostamento verticale del testo superiore|Décalage vertical du texte supérieur|Vertikaler Versatz des oberen Textes
+LowerTextOffsetY|Spostamento verticale del testo inferiore|Décalage vertical du texte inférieur|Vertikaler Versatz des unteren Textes
+TextOffsetHelp|I valori negativi spostano in alto, quelli positivi in basso. Si sposta solo il testo del contenuto; intestazioni, etichette, orologio, meteo e icone restano fissi. Il testo resta ritagliato nella banda e può essere tagliato con caratteri grandi.|Une valeur négative monte le texte, une valeur positive le descend. Seul le contenu se déplace ; en-têtes, étiquettes, horloge, météo et icônes restent fixes. Le texte reste découpé dans sa bande et peut être tronqué avec de grandes polices.|Negative Werte verschieben nach oben, positive nach unten. Nur der Inhaltstext bewegt sich; Überschriften, Beschriftungen, Uhr, Wetter und Symbole bleiben fest. Der Text bleibt auf sein Band begrenzt und kann bei großen Schriften abgeschnitten werden.
+
+ClockFont|Carattere dell’orologio|Police de l’horloge|Schrift der Uhr
+WeatherFont|Carattere del meteo|Police de la météo|Schrift des Wetters
+ResetClockFont|Usa il carattere generale per l’orologio|Utiliser la police générale pour l’horloge|Allgemeine Schrift für die Uhr verwenden
+ResetWeatherFont|Usa il carattere generale per il meteo|Utiliser la police générale pour la météo|Allgemeine Schrift für das Wetter verwenden
+InfoFontHelp|Eredita il carattere generale finché non ne scegli uno personalizzato. Tipo, dimensione e stile sono indipendenti. Il testo si adatta allo spazio disponibile.|Utilise la police générale tant qu’aucune police personnalisée n’est choisie. Famille, taille et style sont indépendants. Le texte est ajusté à l’espace disponible.|Verwendet die allgemeine Schrift, bis eine eigene gewählt wird. Schriftart, Größe und Stil sind unabhängig. Der Text wird an den verfügbaren Platz angepasst.
+
+SectionChat|Chat Twitch · Signature|Chat Twitch · Signature|Twitch-Chat · Signature
+ChatEnabled|Mostra chat sotto il ticker|Afficher le chat sous le ticker|Chat unter dem Ticker anzeigen
+ChatHeight|Altezza chat (px; cresce verso il basso)|Hauteur du chat (px ; vers le bas)|Chat-Höhe (px; wächst nach unten)
+ChatOffset|Spostamento verticale chat (px)|Décalage vertical du chat (px)|Vertikaler Textversatz (px)
+ChatFontSize|Dimensione carattere chat (px)|Taille du texte du chat (px)|Chat-Schriftgröße (px)
+ChatColor|Colore / opacità testo chat|Couleur / opacité du texte du chat|Chat-Textfarbe / Deckkraft
+ChatThirdParty|Emote 7TV, BetterTTV e FrankerFaceZ|Emotes 7TV, BetterTTV et FrankerFaceZ|7TV-, BetterTTV- und FrankerFaceZ-Emotes
+ChatAnimated|Anima emote e modificatori|Animer les emotes et modificateurs|Emotes und Modifikatoren animieren
+ChatBadges|Mostra badge Twitch|Afficher les badges Twitch|Twitch-Abzeichen anzeigen
+ChatHideCommands|Nascondi comandi che iniziano con !|Masquer les commandes commençant par !|Befehle mit ! ausblenden
+ChatLabel|Etichetta chat|Étiquette du chat|Chat-Beschriftung
+ChatLabelColor|Colore / opacità etichetta chat|Couleur / opacité étiquette du chat|Farbe / Deckkraft der Chat-Beschriftung
+ChatBackground|Colore / opacità sfondo chat|Couleur / opacité du fond du chat|Chat-Hintergrundfarbe / Deckkraft
+ChatLabelBackground|Colore / opacità sfondo etichetta chat|Couleur / opacité du fond de l’étiquette|Hintergrundfarbe / Deckkraft der Chat-Beschriftung
+ChatAccent|Colore / opacità decorazioni chat|Couleur / opacité des ornements du chat|Farbe / Deckkraft der Chat-Verzierungen
+ChatEntryDuration|Durata ingresso messaggi (ms)|Durée d’entrée des messages (ms)|Dauer des Nachrichteneingangs (ms)
+ChatLabelFont|Carattere intestazione chat|Police de l’en-tête du chat|Schriftart der Chat-Kopfzeile
+ChatHelp|Usa la connessione Twitch condivisa esistente. I messaggi si muovono solo quando ne arriva un altro. Gli spostamenti estremi ritagliano il contenuto nella chat.|Utilise la connexion Twitch partagée existante. Les messages ne bougent que lorsqu’un nouveau message arrive. Les décalages extrêmes rognent le contenu du chat.|Verwendet die bestehende gemeinsame Twitch-Verbindung. Nachrichten bewegen sich nur beim Eingang einer neuen Nachricht. Extreme Versätze beschneiden den Inhalt im Chat.
+ChatNameShadow|Ombra adattiva sui nomi Twitch|Ombre adaptative des noms Twitch|Adaptiver Schatten für Twitch-Namen
